@@ -19,8 +19,8 @@ for row in rows:
         f"[source: {row['source']}, chunk_id: {row['chunk_id']}]\n"
         f"{row['chunk']}"
     )
-    prompt = build_qa_prompt(row['question'], [context])  # TODO 1：传入当前题目的问题
-    answer = client.generate(prompt)  # TODO 2：使用 client 生成该 prompt 的回答
+    prompt = build_qa_prompt(row['question'], [context])
+    answer = client.generate(prompt)
     results.append({
         "id": row["id"], "question": row["question"],
         "candidate_sufficient": selected[row["id"]],

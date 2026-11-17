@@ -13,3 +13,10 @@ wheels/
 .idea/
 # Generated RAG data
 data/vector_store/
+
+# 本地带教与求职安排
+/AGENTS.md
+/LEARNING_STATE.md
+/docs/learning_plan.md
+.env.*
+!.env.example

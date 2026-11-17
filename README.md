@@ -1,74 +1,93 @@
 # RAG QA System
 
-A document-grounded QA demo built with FastAPI, Sentence Transformers, FAISS, BM25, and RRF rank fusion.（基于文档证据的混合检索问答演示）
+基于 FastAPI 文档的检索增强问答原型：按模型 token 预算切块，以 FAISS + BM25 双路召回、RRF 融合排序，为模型回答提供可追溯的候选证据。
 
-## Project snapshot（项目概况）
+**Python 3.14+ · FastAPI · Sentence Transformers · FAISS · BM25 · RRF**
 
-- Corpus: six pinned English FastAPI tutorials with expanded code examples; 127 token-budgeted chunks.（固定版本真实资料与代码示例）
-- Retrieval: vector and BM25 Top-10 per channel, RRF constant 60, final Top-3 by default.（两路候选与名次融合）
-- Held-out evidence hits: vector 3/6, hybrid 4/6 on six frozen same-corpus questions. These are evidence-string hit rates, not answer accuracy or a general improvement guarantee.（小样本指定证据命中率）
-- Verified: a real-corpus browser answer with supporting chunk #18, plus startup from a separate local clone and locked dependencies; model caches may be shared.（单题演示与独立目录复现）
-- Scope: a learning/demo project, not a production service; citation labels are matched to candidates but semantic support is not automatically verified.（功能与验证边界）
+## 项目概况
 
-## Current Features
-- Use a browser question-answering page at `/` to view answers and candidate evidence, with loading and error feedback.
-- Load local text documents
-- Chunk text into segments
-- Build vector index
-- Retrieve relevant chunks
-- Return hybrid retrieval candidates with source paths, chunk IDs, RRF scores, and per-channel ranks
-- Attach traceable source labels to model context and validate answer citations against retrieved candidates
-- Generate answers from retrieved context using the DeepSeek API.
-- Expose retrieval through `POST /search` without a generation-model API key.
-- Expose generated answers through the FastAPI `POST /query` endpoint.
-- Validate question length and limit top_k to 1–10.
+- **固定语料**：6 篇 FastAPI 官方英文教程，展开上游代码示例后生成 127 个切块，保留来源、版本及许可证。
+- **混合检索**：MiniLM 向量检索与 BM25 各取 Top-10，RRF 常数 60，默认返回 Top-3。
+- **可查看证据**：网页显示回答、候选资料、匹配到候选的引用标签及阶段耗时。
+- **可复用接口**：`/search` 和 `/prepare` 不调用生成模型；[Support Agent](https://github.com/wangyr1116/support-agent) 通过 `/search` 复用检索。
+- **小样本评测**：6 道冻结留出题，向量 Top-3 证据命中 3/6、混合检索 4/6。这不是回答准确率，也不证明普遍或稳定提升。
 
-## Local browser demo
+## 数据流
 
-Windows CMD, from the project directory (requires uv):
-
-```bat
-uv sync --locked
-set "DEEPSEEK_API_KEY=your-api-key"
-uv run uvicorn app.main:app --reload
+```mermaid
+flowchart LR
+    D[本地文档] --> C[切块与来源]
+    C --> V[MiniLM / FAISS]
+    C --> B[BM25]
+    Q[用户问题] --> V
+    Q --> B
+    V --> R[RRF 融合 Top-k]
+    B --> R
+    R --> S[search 返回候选]
+    R --> P[prepare 构建提示词]
+    P --> L[DeepSeek 生成]
+    L --> A[query 返回回答及引用标签]
 ```
 
-Open http://127.0.0.1:8000/ after startup. Ask: `Why should a RAG system keep source metadata?`
-The page requests Top-3 retrieval and displays the generated answer and candidate evidence.
-Each submitted question invokes the paid generation API. Keep the key in the local environment, not in source files.
-The embedding model may require a download on first startup.
-`GET /documents` lists the loaded documents; `/docs` provides the API interface.
-Candidate evidence does not guarantee answer support, and validated citation labels do not establish semantic correctness.
+## 快速启动：FastAPI 资料演示
 
-### Use a custom document directory
-
-Before starting the server, run `set "RAG_DOCUMENT_DIR=knowledge"` in Windows CMD.
-The directory's immediate UTF-8 `.txt` and `.md` files are loaded in sorted order; The default paragraph strategy reads Markdown as plain text; the markdown_tokens strategy preserves heading context and handles fenced code blocks within the model token budget.
-The included fictional handbook supports the question `Who maintains the Cedar project handbook?`.
-Restart the server after changing documents to rebuild the in-memory index.
-Run `set "RAG_DOCUMENT_DIR="` before restarting to restore the original two sample documents.
-Clear this variable before running the original retrieval evaluations, which share the same source configuration.
-
-## FastAPI corpus demo（真实资料演示）
-
-The repository includes six official English FastAPI tutorials pinned to commit `f5c6e9b4f9cadc1bf0f9a1fd672e621206b63007`. Raw files, provenance manifests, and the upstream license are preserved under `knowledge/fastapi`; expanded code examples are under `knowledge/fastapi_expanded`.
-
-Windows CMD:
+需要 [uv](https://docs.astral.sh/uv/)；Python 要求及锁定依赖见 `pyproject.toml` 和 `uv.lock`。Windows CMD：
 
 ```bat
+git clone https://github.com/wangyr1116/rag-qa-system.git
+cd rag-qa-system
 uv sync --locked
 set "RAG_DOCUMENT_DIR=knowledge\fastapi_expanded"
 set "RAG_CHUNKING=markdown_tokens"
-uv run uvicorn app.main:app --reload
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-`GET /documents` should report 6 documents and 127 chunks. `POST /search` works without a generation API key. Use `/docs` to search for `Should I raise or return HTTPException?` with `top_k=3`.
+访问 <http://127.0.0.1:8000/docs>。此配置下 `GET /documents` 应报告 6 篇资料、127 个切块；`POST /search` 无需生成密钥：
 
-The current MiniLM configuration accepts 256 tokens. Chunking counts heading text and special tokens, then splits oversized units. Code excerpts retain fences and indentation but may not be independently executable. Unsupported Markdown forms and individual oversized lines remain limitations; this is a corpus-specific parser, not a complete Markdown implementation.
+```json
+{"question": "Should I raise or return HTTPException?", "top_k": 3}
+```
 
-`ingest_fastapi_docs.py` and `expand_fastapi_docs.py` reproduce the corpus from the pinned revision. They intentionally stop if their output directory already exists. Existing checked-in snapshots require no download; do not rerun these scripts to start the service.
+首次加载 Embedding 可能需要下载；检索不调用付费生成 API。
 
-### Retrieval comparison（检索对照）
+### 生成回答与网页
+
+在启动服务的终端设置密钥，再启动或重启：
+
+```bat
+set "DEEPSEEK_API_KEY=your-api-key"
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+访问 <http://127.0.0.1:8000/>，尝试 `Should I raise or return HTTPException?`。网页请求默认 Top-3，每次提交调用付费生成 API。密钥仅放本地环境变量。没有密钥时检索仍可用，生成接口返回 503。
+
+## API 导航
+
+| 接口 | 功能 | 调用生成模型 |
+| --- | --- | --- |
+| `GET /health` | 服务状态 | 否 |
+| `GET /documents` | 来源及切块数量 | 否 |
+| `GET /config` | 切块、融合与 Embedding 配置 | 否 |
+| `POST /search` | 检索候选 | 否 |
+| `POST /prepare` | 候选与最终提示词 | 否 |
+| `POST /query` | 回答、候选、引用标签与耗时 | 是 |
+
+POST 接口接收 `question` 和可选 `top_k`（默认 3，范围 1–10）。候选包含 `source`、`chunk_id`、`chunk`、`rrf_score` 和 `ranks`。`rrf_score` 越大越靠前，**不是答案置信度**；`ranks` 是各通道从 1 开始的名次，缺席表示未进入该路 Top-10。
+
+引用处理只验证来源标签能否匹配候选，**不自动验证每句话的语义支持，也不证明模型实际依赖该证据**。
+
+## 检索评测
+
+历史固定配置结果：
+
+| 数据集 | 题数 | 向量 Top-3 | RRF Top-3 |
+| --- | ---: | ---: | ---: |
+| 开发集 | 6 | 5/6 | 6/6 |
+| 冻结留出集 | 6 | 3/6 | 4/6 |
+
+指标要求来源符合标注，且切块包含指定证据字符串（开发题支持标注的等价证据）。题集来自同一资料库，留出结果不用于调参；净增一题不能代表显著提升。
+
+复现需要 Embedding 依赖及模型，不调用生成模型；不是启动必需步骤：
 
 ```bat
 set "RAG_DOCUMENT_DIR=knowledge\fastapi_expanded"
@@ -77,112 +96,48 @@ uv run python eval_retrieval.py --cases data/fastapi_dev_cases.json --top-k 3
 uv run python eval_retrieval.py --cases data/fastapi_test_cases.json --top-k 3
 ```
 
-The evaluator compares vector Top-3 with RRF Top-3, using 10 candidates per channel (vector and BM25) and RRF constant 60. BM25 preprocessing lowercases text and preserves underscores in word tokens. RRF combines ranks, not raw BM25 scores and squared L2 distances.
+方法、历史对照、失败案例和指标限制见 [实验记录](docs/experiments.md)。不要为提高留出分数修改既有题目或参数。
 
-| Dataset | Questions | Vector Top-3 | RRF Top-3 |
-|---|---:|---:|---:|
-| Development | 6 | 5/6 (83.3%) | 6/6 (100.0%) |
-| Held-out | 6 | 3/6 (50.0%) | 4/6 (66.7%) |
+## 自定义资料
 
-These are user-run source-and-evidence-string hit rates, not answer accuracy. The development annotations include manually checked equivalent evidence alternatives; earlier annotation versions and results remain in `docs/experiments.md`. The held-out dataset was frozen before retrieval changes and was not used to tune parameters. Six same-corpus held-out questions do not establish stable improvements or cross-domain generalization.
+`RAG_DOCUMENT_DIR` 指向目录，只加载直接子层的非空 UTF-8 `.txt` / `.md`，不递归。`RAG_CHUNKING` 支持 `fixed`、`paragraph`、`markdown_sections`、`markdown_tokens`。
 
-The browser and `/search`, `/prepare`, `/query` now share hybrid RRF retrieval. Each channel retrieves 10 candidates with RRF constant 60; requests default to 3 final results. Service results include `rrf_score` (higher ranks first) and `ranks` (one-based positions in each channel's candidate list), rather than vector `score` or BM25 `lexical_score`. A missing channel in `ranks` means the chunk was absent from that channel's Top-10. RRF scores are ranking signals, not answer confidence. `GET /config` exposes the retrieval settings.
+不设变量时使用 `data/sample.txt` 和 `data/rag_operations.txt`，默认 `paragraph`。上面的演示显式启用 FastAPI 扩展语料与 token 切块。服务启动时重建内存索引，更改资料或配置后需重启。
 
-Clear both settings before running the original sample evaluations or restoring the default demo:
+恢复原始样例：
 
 ```bat
 set "RAG_DOCUMENT_DIR="
 set "RAG_CHUNKING="
 ```
 
-Restart the service after configuration changes. Evaluation overrides such as `--chunking` may differ from service configuration.
+MiniLM 配置文本上限 256 tokens，`markdown_tokens` 计入标题与特殊 token，并检查入库长度。解析器不是完整 Markdown 实现；展开的代码片段不保证可独立执行。
 
-## Verified demo and limitations（已验证演示与限制）
+## 测试与文件导航
 
-- The browser question `Should I raise or return HTTPException?` produced the correct recommendation to raise, citing chunk #18 whose text directly supports that answer. This is one manually checked example, not a full answer-quality evaluation.
-- A separate clone at the committed hybrid-service version started with `uv sync --locked`; `/documents` reported six documents and 127 chunks, and `/search` returned the same candidate IDs 18/36/16. This does not establish deployment on a new machine without caches.
-- Evidence annotations may omit equivalent supporting text; candidate relevance, answer correctness, and valid citation labels are separate checks. No automated semantic citation verification is implemented.
-- The service currently rebuilds in-memory indexes on startup. Larger corpus coverage, robust generation evaluation, and production deployment remain future work driven by actual needs.
+准备链路检查使用假检索器和假生成器，不调用真实模型：
 
-## Learning Progress
+```bat
+uv run python test_prepare.py
+```
 
-### Completed: Document Loading
+它验证融合候选进入提示词、提示词传给生成层、合法引用保留及虚构引用过滤。原始数据结构检查可在清除语料配置后运行 `uv run python test_eval_data.py`。
 
-Implemented `app/document_loader.py` to load local UTF-8 text files.
+**不要直接批量执行所有 `test_*.py`**：部分历史脚本（如 `test_llm.py`、`test_retrieval.py`）以及 `check_generation.py` 会调用真实生成 API。
 
-- Input: a local file path, for example `data/sample.txt`
-- Output: the complete document content as a Python string
-- Error handling: raises `FileNotFoundError` if the file does not exist
+| 路径 | 职责 |
+| --- | --- |
+| `app/chunker.py` / `app/document_loader.py` | 文档读取与切块 |
+| `app/vector_store.py` / `app/fusion.py` | 两路检索与融合 |
+| `app/rag_pipeline.py` / `app/prompts.py` / `app/citations.py` | 提示词、生成编排与引用标签 |
+| `app/main.py` / `app/static/index.html` | API 与网页 |
+| `data/*_cases.json` / `eval_retrieval.py` | 标注与评测 |
+| `knowledge/fastapi_expanded` | 固定版本演示语料 |
 
-### Completed: Text Chunking
+## 来源与限制
 
-Implemented `app/chunker.py` to split long documents into overlapping text chunks.
+语料固定于 FastAPI 提交 `f5c6e9b4f9cadc1bf0f9a1fd672e621206b63007`；原文、展开示例的清单及上游许可证保留在 `knowledge/fastapi` 和 `knowledge/fastapi_expanded`。启动不必重新导入；导入脚本遇到已有目录会停止。
 
-- Tested with `chunk_size=150`
-- Compared `overlap=0` and `overlap=30`
-- Observed that overlap preserves shared context between adjacent chunks and reduces semantic loss at chunk boundaries
+已有单题回答及证据人工核对、独立本地克隆目录启动验证；后者仍可能共享缓存，不等于全新机器部署。
 
-### Completed: Vector Retrieval
-
-- Encoded text chunks with sentence-transformers/all-MiniLM-L6-v2.
-- Built a FAISS IndexFlatL2 index for vector retrieval.
-- Returned original chunks with IDs and squared L2 distances.
-- Filtered invalid indices when top_k exceeds the number of chunks.
-- Checked returned chunk mappings and result counts with assertions.
-
-Current limitations:
-- Fixed-size character chunking can split words and sentences.
-- Retrieval can return candidates even when the document has no answer.
-
-### Completed: End-to-End RAG API
-
-- Initialize the embedding model and document index during application startup.
-- Retrieve context, build a prompt, and generate an answer for each query.
-- Return the question, answer, and retrieved sources.
-- Read the API key from an environment variable.
-- Manually verified an in-document question and an out-of-document question.
-- Verified HTTP 422 responses for an empty question and out-of-range top_k values.
-
-Current limitations:
-- Retrieved sources are candidate evidence, not verified sentence-level citations.
-- Refusal behavior has only been checked on a small number of examples.
-- Fixed-size character chunking can split words and sentences.
-
-### Completed: Traceable Retrieval API
-
-- `POST /search` returns retrieval results without invoking DeepSeek.
-- `POST /prepare` returns the retrieved candidates and final prompt without invoking DeepSeek, so prompt construction can be inspected without an API key.
-- Every service retrieval result includes `source`, `chunk_id`, `chunk`, `rrf_score`, and `ranks`.
-- `POST /query` returns both `sources` (retrieved candidates) and `citations` (answer labels validated against those candidates).
-- The service indexes multiple local text documents and preserves a source path for every chunk.
-- The embedding index starts without `DEEPSEEK_API_KEY`; the key is only needed when `/query` generates an answer.
-- Manually verified `/search` against `data/sample.txt` using a fixed 150-character chunk index.
-- Verified multi-document retrieval against `data/rag_operations.txt`, including chunk-to-source mapping and mismatched-metadata rejection.
-- `GET /config` exposes the active documents and chunking configuration.
-- `GET /config` also reports the running embedding model's `max_seq_length` and the FAISS index `dimension` under `embedding`.
-- `GET /documents` lists loaded documents, the chunk count for each document, and the total indexed chunk count.
-- When no generation key is configured, `POST /query` returns HTTP 503 with a clear error while retrieval remains available.
-
-### Retrieval Evaluation: Chunking Baselines
-
-Evaluated five manually annotated questions on one English sample document.
-A hit means at least one retrieved chunk contains the exact annotated evidence.
-
-| Chunking strategy | Overlap (characters) | Chunks | Top K | Evidence hit rate |
-|---|---:|---:|---:|---:|
-| Fixed: 150 characters | 30 | 15 | 3 | 40.0% (2/5) |
-| Fixed: 300 characters | 30 | 7 | 3 | 100.0% (5/5) |
-| Paragraph-based | N/A | 6 | 3 | 100.0% (5/5) |
-| Paragraph-based | N/A | 6 | 1 | 100.0% (5/5) |
-
-With 150-character chunks, the complete evidence for q3–q5 did not
-appear in any single chunk. Larger chunks and paragraph boundaries
-preserved the annotated evidence in these examples.
-
-Limitations:
-- The dataset contains only five questions from one short document.
-- Exact evidence matching does not measure semantic answerability or answer quality.
-- Chunk sizes and retrieved context lengths differ across strategies.
-- Paragraph chunking does not enforce a maximum input length.
-
-Detailed commands, verification status, and experiment limitations are recorded in [docs/experiments.md](docs/experiments.md).
+这是带教与 AI 辅助下完成的学习原型。尚无完整回答质量评测、稳定拒答保证、语义引用验证、认证授权、并发性能或生产部署验证。资料相关不等于足以支持答案；拒答规则只由提示词引导。

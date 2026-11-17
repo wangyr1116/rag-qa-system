@@ -10,14 +10,14 @@ def resolve_source_paths() -> list[str]:
         raise ValueError(f"资料目录不存在或不是文件夹：{root}")
     paths = sorted(
         path for path in root.iterdir()
-        if path.is_file() and path.suffix.lower() in {".txt", ".md"}  # TODO 1：扩展名转小写后属于 .txt 或 .md
+        if path.is_file() and path.suffix.lower() in {".txt", ".md"}
     )
     if not paths:
         raise ValueError(f"资料目录中没有 txt 或 md 文件：{root}")
     empty_paths = [path for path in paths if not path.read_text(encoding="utf-8").strip()]
     if empty_paths:
         raise ValueError(f"资料文件内容为空：{empty_paths}")
-    return [str(path) for path in paths]  # TODO 2：将 Path 对象转为字符串
+    return [str(path) for path in paths]
 
 SOURCE_PATHS = resolve_source_paths()
 CHUNKING = os.getenv("RAG_CHUNKING", "paragraph").strip()
