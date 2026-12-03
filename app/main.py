@@ -12,6 +12,7 @@ from app.settings import (
     CHUNK_OVERLAP,
     CHUNK_SIZE,
     SOURCE_PATHS,
+    resolve_version_paths,
 )
 from openai import (
     APITimeoutError,
@@ -20,10 +21,8 @@ from openai import (
     APIStatusError,
 )
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    documents = load_text_files(SOURCE_PATHS)
-    store = VectorStore()
+def build_document_index(store, source_paths, version=None):
+    documents = load_text_files(source_paths)
     def count_tokens(text: str) -> int:
         token_ids = store.model.tokenizer.encode(
             text,
@@ -46,21 +45,35 @@ async def lifespan(app: FastAPI):
 
         all_chunks.extend(document_chunks)
         all_sources.extend([source] * len(document_chunks))
-        document_stats.append(
-            {
-                "source": source,
-                "chunk_count": len(document_chunks),
-            }
-        )
-
-
+        stats = {"source": source, "chunk_count": len(document_chunks)}
+        if version is not None:
+            stats["version"] = version
+        document_stats.append(stats)
     store.build_index(all_chunks, sources=all_sources)
+    return document_stats
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    version_paths, default_version = resolve_version_paths()
+    store = VectorStore()
+    version_stores = {}
+    if default_version is None:
+        document_stats = build_document_index(store, SOURCE_PATHS)
+    else:
+        document_stats = []
+        for version, paths in version_paths.items():
+            version_store = store if version == default_version else VectorStore(model=store.model)
+            version_stores[version] = version_store
+            document_stats.extend(build_document_index(version_store, paths, version))
     app.state.document_stats = {
         "document_count": len(document_stats),
-        "chunk_count": len(all_chunks),
+        "chunk_count": sum(item["chunk_count"] for item in document_stats),
         "documents": document_stats,
     }
-    app.state.pipeline = RAGPipeline(store)
+    app.state.pipeline = RAGPipeline(
+        store, version_stores=version_stores, default_version=default_version
+    )
     app.state.model = store.model
     app.state.index = store.index
     print("RAG 初始化完成")
@@ -73,6 +86,7 @@ app = FastAPI(title="RAG QA System", lifespan=lifespan)
 class QueryRequest(BaseModel):
     question: str = Field(min_length=1)
     top_k: int = Field(default=3, ge=1, le=10)
+    version: str | None = None
 
 
 @app.get("/health")
@@ -82,8 +96,9 @@ def health():
 
 @app.get("/config")
 def config():
-    return {
-        "sources": SOURCE_PATHS,
+    pipeline = app.state.pipeline
+    result = {
+        "sources": [document["source"] for document in app.state.document_stats["documents"]],
         "chunking": CHUNKING,
         "chunk_size": CHUNK_SIZE,
         "chunk_overlap": CHUNK_OVERLAP,
@@ -98,6 +113,10 @@ def config():
             "dimension": app.state.index.d,
         }
     }
+    if pipeline.default_version is not None:
+        result["versions"] = list(pipeline.version_stores)
+        result["default_version"] = pipeline.default_version
+    return result
 
 @app.get("/documents")
 def documents():
@@ -114,6 +133,7 @@ def search(request: QueryRequest):
     results = app.state.pipeline.retrieve(
         question=request.question,
         top_k=request.top_k,
+        version=request.version,
     )
 
     return {
@@ -138,6 +158,7 @@ def query(request: QueryRequest):
         return app.state.pipeline.ask(
             question=request.question,
             top_k=request.top_k,
+            version=request.version
         )
     except ValueError as error:
         raise HTTPException(

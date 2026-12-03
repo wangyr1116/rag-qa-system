@@ -4,8 +4,8 @@ import re
 from rank_bm25 import BM25Okapi
 
 class VectorStore:
-    def __init__(self, model_name: str = "sentence-transformers/all-MiniLM-L6-v2"):
-        self.model = SentenceTransformer(model_name)
+    def __init__(self, model_name: str = "sentence-transformers/all-MiniLM-L6-v2", *, model=None):
+        self.model = model if model is not None else SentenceTransformer(model_name)
         self.index = None
         self.text_chunks = []
         self.sources = []

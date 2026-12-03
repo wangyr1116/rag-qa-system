@@ -102,6 +102,24 @@ uv run python eval_retrieval.py --cases data/fastapi_test_cases.json --top-k 3
 
 `RAG_DOCUMENT_DIR` 指向目录，只加载直接子层的非空 UTF-8 `.txt` / `.md`，不递归。`RAG_CHUNKING` 支持 `fixed`、`paragraph`、`markdown_sections`、`markdown_tokens`。
 
+### 演示按版本检索
+
+`knowledge/pydantic_versions` 含两篇根据 Pydantic 官方文档整理的短样例，用来复现同一个问题在 1.10 和 2.7 下需要不同证据。Windows CMD 启动命令：
+
+```bat
+set "RAG_VERSION_DOCUMENT_DIR=knowledge\pydantic_versions"
+set "RAG_DEFAULT_VERSION=2.7"
+uv run --locked uvicorn app.main:app --port 8000
+```
+
+无需模型 API 密钥即可查询检索结果：
+
+```bat
+curl.exe -s http://127.0.0.1:8000/search -H "Content-Type: application/json" -d "{\"question\":\"How do I validate each list item?\",\"version\":\"1.10\"}"
+```
+
+`/search` 先按版本选择索引，再执行 FAISS、BM25 和 RRF。把版本改为 `2.7` 会返回 2.7 的资料，省略版本使用配置的默认版本，指定 `9.9` 返回空结果。`/query` 也接收版本参数，生成阶段仍需要模型 API 凭据。`/config` 显示可用版本和默认版本。设置 `RAG_VERSION_DOCUMENT_DIR=` 并重启，即可回到普通语料模式。
+
 不设变量时使用 `data/sample.txt` 和 `data/rag_operations.txt`，默认 `paragraph`。上面的演示显式启用 FastAPI 扩展语料与 token 切块。服务启动时重建内存索引，更改资料或配置后需重启。
 
 恢复原始样例：

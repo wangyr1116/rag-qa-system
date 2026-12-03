@@ -4,18 +4,28 @@ from app.citations import find_valid_citations
 from time import perf_counter
 from app.fusion import fuse_rankings
 class RAGPipeline:
-    def __init__(self, vector_store, llm_client=None):
+    def __init__(self, vector_store, llm_client=None, *, version_stores=None, default_version=None):
         self.vector_store = vector_store
         self.llm_client = llm_client
+        self.version_stores = version_stores or {}
+        if default_version is not None and default_version not in self.version_stores:
+            raise ValueError(f"Unknown default version: {default_version}")
+        self.default_version = default_version
 
-    def retrieve(self, question: str, top_k: int = 3) -> list:
+    def retrieve(self, question: str, top_k: int = 3, *, version: str | None = None) -> list:
+        selected_version = self.default_version if version is None else version
+        store = self.vector_store
+        if selected_version is not None:
+            store = self.version_stores.get(selected_version)
+            if store is None:
+                return []
         rankings = {
-            "vector": self.vector_store.search(question, top_k=10),
-            "lexical": self.vector_store.search_lexical(question, top_k=10),
+            "vector": store.search(question, top_k=10),
+            "lexical": store.search_lexical(question, top_k=10),
         }
         return fuse_rankings(rankings, top_k=top_k)
-    def prepare(self, question: str, top_k: int = 3) -> dict:
-        results = self.retrieve(question, top_k=top_k)
+    def prepare(self, question: str, top_k: int = 3, *, version: str | None = None) -> dict:
+        results = self.retrieve(question, top_k=top_k, version=version)
         contexts = [
             (
                 f"[source: {item['source']}, "
@@ -27,9 +37,9 @@ class RAGPipeline:
         prompt = build_qa_prompt(question, contexts)
         return {"question": question, "sources": results, "prompt": prompt}
 
-    def ask(self, question: str, top_k: int = 3) -> dict:
+    def ask(self, question: str, top_k: int = 3, *, version: str | None = None) -> dict:
         started = perf_counter()
-        prepared = self.prepare(question, top_k=top_k)
+        prepared = self.prepare(question, top_k=top_k, version=version)
         prepared_at = perf_counter()
         if self.llm_client is None:
             self.llm_client = LLMClient()
