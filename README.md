@@ -7,6 +7,7 @@
 ## 项目概况
 
 - **演示入口**：[同题切换 Pydantic 版本](#演示按版本检索)，查看同一个问题在两版官方文档中的不同证据。
+- **离线实验**：[RRF 与 Cross-Encoder 重排对照](#离线重排对照)，可复现命中数与 CPU 耗时。
 
 - **默认语料**：Pydantic 1.10.15 和 2.7.4 各 8 篇完整官方 Markdown，默认查询 2.7。FastAPI 文档仍可单独加载，用于历史评测或 Support Agent 的 FastAPI 排障演示。
 - **混合检索**：MiniLM 向量检索与 BM25 各取 Top-10，RRF 常数 60，默认返回 Top-3。
@@ -135,6 +136,25 @@ curl.exe -s http://127.0.0.1:8000/search -H "Content-Type: application/json" -d 
 服务启动时重建内存索引，更改资料或配置后需重启。无语料目录配置时，服务默认加载上述 Pydantic 文档。
 
 MiniLM 配置文本上限 256 tokens，`markdown_tokens` 计入标题与特殊 token，并检查入库长度。解析器不是完整 Markdown 实现；展开的代码片段不保证可独立执行。
+
+## 离线重排对照
+
+在同一份 FastAPI 语料上比较 RRF 与 Cross-Encoder。FAISS 和 BM25 各召回 10 条，RRF 融合后最多取 10 条候选。两组分别直接取前 3 条，或由 `cross-encoder/ms-marco-MiniLM-L6-v2` 在 CPU 上对同一批候选重排后取前 3 条。
+
+| FastAPI 开发题集 | RRF Top-3 | RRF + Cross-Encoder Top-3 | 原实验重排增量中位耗时 |
+| --- | ---: | ---: | ---: |
+| [15 题](data/fastapi_rerank_dev_cases.json) | 13/15 | 13/15 | 161.8 ms |
+| [24 题](data/fastapi_rerank_followup_cases.json) | 19/24 | 22/24 | 约 171 ms |
+
+命中表示前 3 个切块中有题目预先标注的文档和证据片段。耗时包含配对、打分和排序，不含模型加载，复跑时间随机器变化。小样本结果支持保留 RRF 作为线上接口的默认排序，Cross-Encoder 通过离线评测的 `--rerank` 开启。
+
+在 Windows CMD 的仓库目录下运行。每条命令都会在同一次评测中输出 RRF 和重排结果，无需生成模型 API Key：
+
+```bat
+set "RAG_DOCUMENT_DIR=knowledge\fastapi_expanded"
+uv run --locked python eval_retrieval.py --cases data/fastapi_rerank_dev_cases.json --chunking markdown_tokens --top-k 3 --rerank
+uv run --locked python eval_retrieval.py --cases data/fastapi_rerank_followup_cases.json --chunking markdown_tokens --top-k 3 --rerank
+```
 
 ## 测试与文件导航
 

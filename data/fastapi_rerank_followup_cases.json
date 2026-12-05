@@ -1,0 +1,170 @@
+[
+  {
+    "id": "rerank_followup_01",
+    "question": "Can one route handler declare a path argument, a query argument, and a request body together?",
+    "expected_answer": "Yes, it can declare all three together.",
+    "evidence": "You can also declare **body**, **path** and **query** parameters, all at the same time.",
+    "source": "knowledge/fastapi_expanded/body.md"
+  },
+  {
+    "id": "rerank_followup_02",
+    "question": "In a request-body model, how does FastAPI treat a field that has a default value?",
+    "expected_answer": "The field is not required.",
+    "evidence": "when a model attribute has a default value, it is not required",
+    "source": "knowledge/fastapi_expanded/body.md"
+  },
+  {
+    "id": "rerank_followup_03",
+    "question": "Where do request-body model JSON Schemas appear in the generated API documentation?",
+    "expected_answer": "They appear in the generated OpenAPI schema and interactive documentation.",
+    "evidence": "The JSON Schemas of your models will be part of your OpenAPI generated schema",
+    "source": "knowledge/fastapi_expanded/body.md"
+  },
+  {
+    "id": "rerank_followup_04",
+    "question": "Does Swagger UI expose the request body for a GET operation?",
+    "expected_answer": "No, it does not show documentation for the GET body.",
+    "evidence": "Swagger UI won't show the documentation for the body when using",
+    "source": "knowledge/fastapi_expanded/body.md"
+  },
+  {
+    "id": "rerank_followup_05",
+    "question": "Why does the path-parameter example define its Enum as a subclass of str?",
+    "expected_answer": "It lets API documentation represent the allowed values as strings.",
+    "evidence": "By inheriting from `str` the API docs will be able to know that the values must be of type `string`",
+    "source": "knowledge/fastapi_expanded/path-params.md"
+  },
+  {
+    "id": "rerank_followup_06",
+    "question": "Which Enum attribute gives the raw value instead of the member object?",
+    "expected_answer": "Use the member's value attribute.",
+    "evidence": "using `model_name.value`",
+    "source": "knowledge/fastapi_expanded/path-params.md"
+  },
+  {
+    "id": "rerank_followup_07",
+    "question": "What does FastAPI send to the client for an Enum member nested in a returned dictionary?",
+    "expected_answer": "It converts the member to its corresponding value.",
+    "evidence": "They will be converted to their corresponding values (strings in this case) before returning them to the client",
+    "source": "knowledge/fastapi_expanded/path-params.md"
+  },
+  {
+    "id": "rerank_followup_08",
+    "question": "Can standard OpenAPI declare that a single route parameter contains an entire slash-separated path?",
+    "expected_answer": "OpenAPI does not provide a way to declare that.",
+    "evidence": "OpenAPI doesn't support a way to declare a *path parameter* to contain a *path* inside",
+    "source": "knowledge/fastapi_expanded/path-params.md"
+  },
+  {
+    "id": "rerank_followup_09",
+    "question": "How can I make a query argument required in a path operation signature?",
+    "expected_answer": "Do not give it a default value.",
+    "evidence": "when you want to make a query parameter required, you can just not declare any default value",
+    "source": "knowledge/fastapi_expanded/query-params.md"
+  },
+  {
+    "id": "rerank_followup_10",
+    "question": "With skip=0 and limit=10 declared as defaults, what values are used if the URL omits both arguments?",
+    "expected_answer": "skip is 0 and limit is 10.",
+    "evidence": "they have default values of `skip=0` and `limit=10`",
+    "source": "knowledge/fastapi_expanded/query-params.md"
+  },
+  {
+    "id": "rerank_followup_11",
+    "question": "How does FastAPI distinguish path and query arguments when both appear in a handler?",
+    "expected_answer": "It detects them by name.",
+    "evidence": "They will be detected by name",
+    "source": "knowledge/fastapi_expanded/query-params.md"
+  },
+  {
+    "id": "rerank_followup_12",
+    "question": "What happens to URL query text when the corresponding function argument is annotated as int?",
+    "expected_answer": "FastAPI converts and validates the string as an integer.",
+    "evidence": "they are converted to that type and validated against it",
+    "source": "knowledge/fastapi_expanded/query-params.md"
+  },
+  {
+    "id": "rerank_followup_13",
+    "question": "How can I attach an X-Error response header when raising HTTPException?",
+    "expected_answer": "Pass the header mapping through the headers argument.",
+    "evidence": "headers={\"X-Error\": \"There goes my error\"}",
+    "source": "knowledge/fastapi_expanded/handling-errors.md"
+  },
+  {
+    "id": "rerank_followup_14",
+    "question": "What decorator binds a custom exception class to a handler at app level?",
+    "expected_answer": "Use app.exception_handler with the exception class.",
+    "evidence": "@app.exception_handler(UnicornException)",
+    "source": "knowledge/fastapi_expanded/handling-errors.md"
+  },
+  {
+    "id": "rerank_followup_15",
+    "question": "Where can my RequestValidationError handler find the original invalid request body?",
+    "expected_answer": "Read the exception's body attribute.",
+    "evidence": "The `RequestValidationError` contains the `body` it received with invalid data.",
+    "source": "knowledge/fastapi_expanded/handling-errors.md"
+  },
+  {
+    "id": "rerank_followup_16",
+    "question": "I want to log an exception but preserve FastAPI's standard response. Where can I import the default handlers?",
+    "expected_answer": "Import them from fastapi.exception_handlers.",
+    "evidence": "from fastapi.exception_handlers import (",
+    "source": "knowledge/fastapi_expanded/handling-errors.md"
+  },
+  {
+    "id": "rerank_followup_17",
+    "question": "How do I keep my Python return type annotation but disable generation of a response model?",
+    "expected_answer": "Set response_model=None on the route.",
+    "evidence": "use `response_model=None` to disable creating a response model",
+    "source": "knowledge/fastapi_expanded/response-model.md"
+  },
+  {
+    "id": "rerank_followup_18",
+    "question": "Can a function annotated as returning Response return a RedirectResponse in one branch and a JSONResponse in another?",
+    "expected_answer": "Yes, both are Response subclasses.",
+    "evidence": "both `RedirectResponse` and `JSONResponse` are subclasses of `Response`",
+    "source": "knowledge/fastapi_expanded/response-model.md"
+  },
+  {
+    "id": "rerank_followup_19",
+    "question": "I use response_model_exclude to omit a field. Does this also remove it from the documented response schema?",
+    "expected_answer": "The OpenAPI schema is still the schema for the complete model.",
+    "evidence": "will still be the one for the complete model",
+    "source": "knowledge/fastapi_expanded/response-model.md"
+  },
+  {
+    "id": "rerank_followup_20",
+    "question": "With exclude_unset enabled, are fields kept when their values were explicitly provided but equal their defaults?",
+    "expected_answer": "Yes, explicitly set fields are included.",
+    "evidence": "they were set explicitly (instead of taken from the defaults)",
+    "source": "knowledge/fastapi_expanded/response-model.md"
+  },
+  {
+    "id": "rerank_followup_21",
+    "question": "Does status_code belong in the route decorator or the handler's function parameters?",
+    "expected_answer": "It belongs in the route decorator.",
+    "evidence": "a parameter of the \"decorator\" method",
+    "source": "knowledge/fastapi_expanded/response-status-code.md"
+  },
+  {
+    "id": "rerank_followup_22",
+    "question": "Can I pass an IntEnum such as http.HTTPStatus to status_code?",
+    "expected_answer": "Yes, the status_code argument also accepts an IntEnum.",
+    "evidence": "can alternatively also receive an `IntEnum`",
+    "source": "knowledge/fastapi_expanded/response-status-code.md"
+  },
+  {
+    "id": "rerank_followup_23",
+    "question": "My route reports 304 Not Modified. Can I include the resource in its response body?",
+    "expected_answer": "No, a 304 response cannot have a body.",
+    "evidence": "except for `304`, \"Not Modified\", which must not have one.",
+    "source": "knowledge/fastapi_expanded/response-status-code.md"
+  },
+  {
+    "id": "rerank_followup_24",
+    "question": "What status code does the guide suggest for an unspecified client error?",
+    "expected_answer": "Use HTTP 400.",
+    "evidence": "For generic errors from the client, you can just use `400`.",
+    "source": "knowledge/fastapi_expanded/response-status-code.md"
+  }
+]

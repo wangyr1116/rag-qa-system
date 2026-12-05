@@ -1,0 +1,107 @@
+[
+  {
+    "id": "rerank_dev_01",
+    "question": "Which Pydantic method do you call on a model instance to obtain a plain dictionary of its data?",
+    "expected_answer": "Call model_dump() on the model instance to get a dictionary.",
+    "evidence": "item_dict = item.model_dump()",
+    "source": "knowledge/fastapi_expanded/body.md"
+  },
+  {
+    "id": "rerank_dev_02",
+    "question": "Which exception does FastAPI raise internally when a request contains invalid data?",
+    "expected_answer": "FastAPI internally raises RequestValidationError.",
+    "evidence": "When a request contains invalid data, **FastAPI** internally raises a `RequestValidationError`.",
+    "source": "knowledge/fastapi_expanded/handling-errors.md"
+  },
+  {
+    "id": "rerank_dev_03",
+    "question": "In a route declared as /files/{file_path:path}, what is the role of the :path suffix?",
+    "expected_answer": "The :path suffix tells FastAPI that the parameter should match any path, including segments with slashes.",
+    "evidence": "In this case, the name of the parameter is `file_path`, and the last part, `:path`, tells it that the parameter should match any *path*.",
+    "source": "knowledge/fastapi_expanded/path-params.md"
+  },
+  {
+    "id": "rerank_dev_04",
+    "question": "What does setting response_model_exclude_unset=True do to fields that still hold their default values?",
+    "expected_answer": "Default values are omitted from the response, and only the values actually set are included.",
+    "evidence": "and those default values won't be included in the response, only the values actually set.",
+    "source": "knowledge/fastapi_expanded/response-model.md"
+  },
+  {
+    "id": "rerank_dev_05",
+    "question": "Instead of memorizing numeric status codes, what convenience import does FastAPI provide for use in the status_code parameter?",
+    "expected_answer": "Import the convenience variables from fastapi.status, such as status.HTTP_201_CREATED, which hold the same numbers.",
+    "evidence": "You can use the convenience variables from `fastapi.status`.",
+    "source": "knowledge/fastapi_expanded/response-status-code.md"
+  },
+  {
+    "id": "rerank_dev_06",
+    "question": "I added extra arguments to my function that are not part of the route, and they keep showing up after the question mark in the URL. Why?",
+    "expected_answer": "Function parameters that are not path parameters are automatically interpreted as query parameters.",
+    "evidence": "When you declare other function parameters that are not part of the path parameters, they are automatically interpreted as \"query\" parameters.",
+    "source": "knowledge/fastapi_expanded/query-params.md"
+  },
+  {
+    "id": "rerank_dev_07",
+    "question": "My short parameter receives a real boolean whether I pass short=yes, short=on, or short=1. How does that work?",
+    "expected_answer": "When a query parameter is declared as bool, FastAPI converts these values so the function sees True, otherwise False.",
+    "evidence": "or any other case variation (uppercase, first letter in uppercase, etc), your function will see the parameter `short` with a `bool` value of `True`. Otherwise as `False`.",
+    "source": "knowledge/fastapi_expanded/query-params.md"
+  },
+  {
+    "id": "rerank_dev_08",
+    "question": "I have a plain int argument that I expected to come from the JSON body, but it is read from the query string instead. Why?",
+    "expected_answer": "Parameters of singular types such as int, float, str, and bool are interpreted as query parameters, not as a body.",
+    "evidence": "* If the parameter is of a **singular type** (like `int`, `float`, `str`, `bool`, etc) it will be interpreted as a **query** parameter.",
+    "source": "knowledge/fastapi_expanded/body.md"
+  },
+  {
+    "id": "rerank_dev_09",
+    "question": "My function's return type promises certain fields, but the code sometimes returns an object missing one of them. What will FastAPI do?",
+    "expected_answer": "FastAPI treats this as broken application code and returns a server error instead of sending incorrect data.",
+    "evidence": "* If the data is invalid (e.g. you are missing a field), it means that *your* app code is broken, not returning what it should, and it will return a server error instead of returning incorrect data. This way you and your clients can be certain that they will receive the data and the data shape expected.",
+    "source": "knowledge/fastapi_expanded/response-model.md"
+  },
+  {
+    "id": "rerank_dev_10",
+    "question": "Can I send a JSON body on a GET request, or should I avoid it?",
+    "expected_answer": "It is supported but has undefined behavior in the specifications and is intended only for very complex or extreme use cases.",
+    "evidence": "Sending a body with a `GET` request has an undefined behavior in the specifications, nevertheless, it is supported by FastAPI, only for very complex/extreme use cases.",
+    "source": "knowledge/fastapi_expanded/body.md"
+  },
+  {
+    "id": "rerank_dev_11",
+    "question": "My route declares item_id: int, but a request to /items/foo returns a validation error instead of running my code. What is happening?",
+    "expected_answer": "The value foo cannot be parsed as an int, so FastAPI's data validation rejects it before the function runs.",
+    "evidence": "because the path parameter `item_id` had a value of `\"foo\"`, which is not an `int`.",
+    "source": "knowledge/fastapi_expanded/path-params.md"
+  },
+  {
+    "id": "rerank_dev_12",
+    "question": "I declared two path operations with the same @app.get(\"/users\"), and the second function never handles a request. Why?",
+    "expected_answer": "Path operations are matched in order, so the first matching route is always used and the second is unreachable.",
+    "evidence": "The first one will always be used since the path matches first.",
+    "source": "knowledge/fastapi_expanded/path-params.md"
+  },
+  {
+    "id": "rerank_dev_13",
+    "question": "I am thinking of converting the validation exception to a string and returning it directly to clients. Is there any risk?",
+    "expected_answer": "Returning the stringified error can leak internal system information, so each error should be extracted and shown independently.",
+    "evidence": "But that means that if you just convert it to a string and return that information directly, you could be leaking a bit of information about your system, that's why here the code extracts and shows each error independently.",
+    "source": "knowledge/fastapi_expanded/handling-errors.md"
+  },
+  {
+    "id": "rerank_dev_14",
+    "question": "I set the status code to 204 but I am also returning data from the function. What is the constraint here?",
+    "expected_answer": "204 means No Content, so the response must not have a body.",
+    "evidence": "* A special case is `204`, \"No Content\".  This response is used when there is no content to return to the client, and so the response must not have a body.",
+    "source": "knowledge/fastapi_expanded/response-status-code.md"
+  },
+  {
+    "id": "rerank_dev_15",
+    "question": "My custom exception handler does not catch errors raised inside Starlette extensions. Which exception should I register it against?",
+    "expected_answer": "Register the handler for Starlette's HTTPException so that Starlette internal code and extensions are also covered.",
+    "evidence": "But when you register an exception handler, you should register it for Starlette's `HTTPException`.",
+    "source": "knowledge/fastapi_expanded/handling-errors.md"
+  }
+]
