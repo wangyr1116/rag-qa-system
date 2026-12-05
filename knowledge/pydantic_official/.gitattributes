@@ -1,0 +1,3 @@
+# Keep the upstream bytes unchanged so the manifest hashes also match on Windows.
+**/*.md -text
+**/LICENSE -text

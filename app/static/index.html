@@ -7,6 +7,7 @@
 <p>依据已加载文档回答；证据不足时应说明无法回答。</p>
 <form id="form">
   <input id="question" aria-label="问题" placeholder="请输入问题" required size="65">
+  <label id="version-control" hidden>资料版本 <select id="version"></select></label>
   <button id="submit">提问</button>
 </form>
 <p id="status" role="status"></p>
@@ -17,6 +18,17 @@
 <h2>候选证据（不等于答案已被验证）</h2><pre id="sources" style="white-space: pre-wrap"></pre>
 <script>
 const get = (id) => document.getElementById(id);
+async function loadVersions() {
+  const response = await fetch("/config");
+  if (!response.ok) return;
+  const config = await response.json();
+  if (!config.versions?.length) return;
+  const select = get("version");
+  for (const version of config.versions) select.add(new Option(version, version));
+  select.value = config.default_version;
+  get("version-control").hidden = false;
+}
+loadVersions().catch(() => {});
 function renderCitations(items) {
   const container = get("citations");
   container.replaceChildren();
@@ -44,9 +56,10 @@ get("form").addEventListener("submit", async (event) => {
   get("answer").textContent = ""; get("sources").textContent = "";
   get("citations").replaceChildren();
   try {
+    const version = get("version").value;
     const response = await fetch("/query", {
       method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({question, top_k: 3})
+      body: JSON.stringify({question, top_k: 3, version: version || undefined})
     });
     const data = await response.json();
     if (!response.ok) throw new Error(JSON.stringify(data.detail ?? data));

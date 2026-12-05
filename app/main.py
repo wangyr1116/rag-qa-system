@@ -6,6 +6,7 @@ from app.chunker import chunk_document
 from app.vector_store import VectorStore
 from app.rag_pipeline import RAGPipeline
 from pathlib import Path
+import os
 from fastapi.responses import FileResponse
 from app.settings import (
     CHUNKING,
@@ -21,7 +22,7 @@ from openai import (
     APIStatusError,
 )
 
-def build_document_index(store, source_paths, version=None):
+def build_document_index(store, source_paths, chunking, version=None):
     documents = load_text_files(source_paths)
     def count_tokens(text: str) -> int:
         token_ids = store.model.tokenizer.encode(
@@ -36,7 +37,7 @@ def build_document_index(store, source_paths, version=None):
     for source, text in documents:
         document_chunks = chunk_document(
             text,
-            strategy=CHUNKING,
+            strategy=chunking,
             chunk_size=CHUNK_SIZE,
             overlap=CHUNK_OVERLAP,
             count_tokens=count_tokens,
@@ -56,16 +57,20 @@ def build_document_index(store, source_paths, version=None):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     version_paths, default_version = resolve_version_paths()
+    chunking = CHUNKING
+    if version_paths and "RAG_CHUNKING" not in os.environ:
+        chunking = "markdown_tokens"
     store = VectorStore()
     version_stores = {}
     if default_version is None:
-        document_stats = build_document_index(store, SOURCE_PATHS)
+        document_stats = build_document_index(store, SOURCE_PATHS, chunking)
     else:
         document_stats = []
         for version, paths in version_paths.items():
             version_store = store if version == default_version else VectorStore(model=store.model)
             version_stores[version] = version_store
-            document_stats.extend(build_document_index(version_store, paths, version))
+            document_stats.extend(build_document_index(version_store, paths, chunking, version))
+    app.state.chunking = chunking
     app.state.document_stats = {
         "document_count": len(document_stats),
         "chunk_count": sum(item["chunk_count"] for item in document_stats),
@@ -99,7 +104,7 @@ def config():
     pipeline = app.state.pipeline
     result = {
         "sources": [document["source"] for document in app.state.document_stats["documents"]],
-        "chunking": CHUNKING,
+        "chunking": app.state.chunking,
         "chunk_size": CHUNK_SIZE,
         "chunk_overlap": CHUNK_OVERLAP,
         "retrieval": {

@@ -1,12 +1,14 @@
 # RAG QA System
 
-基于 FastAPI 文档的检索增强问答原型：按模型 token 预算切块，以 FAISS + BM25 双路召回、RRF 融合排序，为模型回答提供可追溯的候选证据。
+面向 Pydantic 版本迁移的检索增强问答：默认加载 1.10 和 2.7 两套知识库，可在网页选择版本。以 FAISS + BM25 双路召回和 RRF 融合，为问答提供可追溯的证据。
 
 **Python 3.14+ · FastAPI · Sentence Transformers · FAISS · BM25 · RRF**
 
 ## 项目概况
 
-- **固定语料**：6 篇 FastAPI 官方英文教程，展开上游代码示例后生成 127 个切块，保留来源、版本及许可证。
+- **演示入口**：[同题切换 Pydantic 版本](#演示按版本检索)，查看同一个问题在两版官方文档中的不同证据。
+
+- **默认语料**：Pydantic 1.10.15 和 2.7.4 各 8 篇完整官方 Markdown，默认查询 2.7。FastAPI 文档仍可单独加载，用于历史评测或 Support Agent 的 FastAPI 排障演示。
 - **混合检索**：MiniLM 向量检索与 BM25 各取 Top-10，RRF 常数 60，默认返回 Top-3。
 - **可查看证据**：网页显示回答、候选资料、匹配到候选的引用标签及阶段耗时。
 - **可复用接口**：`/search` 和 `/prepare` 不调用生成模型；[Support Agent](https://github.com/wangyr1116/support-agent) 通过 `/search` 复用检索。
@@ -104,30 +106,33 @@ uv run python eval_retrieval.py --cases data/fastapi_test_cases.json --top-k 3
 
 ### 演示按版本检索
 
-`knowledge/pydantic_versions` 含两篇根据 Pydantic 官方文档整理的短样例，用来复现同一个问题在 1.10 和 2.7 下需要不同证据。Windows CMD 启动命令：
+同一个问题「How do I generate JSON Schema for a Pydantic model?」，切换版本后，检索结果会给出不同的官方方法：
+
+| 资料版本 | 证据中的方法 | 官方原文 |
+| --- | --- | --- |
+| 1.10 | `BaseModel.schema()` | [Schema](knowledge/pydantic_official/1.10/schema.md) |
+| 2.7 | `BaseModel.model_json_schema()` | [Generating JSON Schema](knowledge/pydantic_official/2.7/json_schema.md#generating-json-schema) |
+
+两版各 8 篇完整官方 Markdown，按标题和 token 预算切为 677 个文本块。源地址、版本和 SHA-256 见[语料清单](knowledge/pydantic_official/manifest.json)。Windows CMD 启动命令：
 
 ```bat
-set "RAG_VERSION_DOCUMENT_DIR=knowledge\pydantic_versions"
-set "RAG_DEFAULT_VERSION=2.7"
+set "RAG_DOCUMENT_DIR="
+set "RAG_VERSION_DOCUMENT_DIR="
+set "RAG_DEFAULT_VERSION="
+set "RAG_CHUNKING="
 uv run --locked uvicorn app.main:app --port 8000
 ```
 
 无需模型 API 密钥即可查询检索结果：
 
 ```bat
-curl.exe -s http://127.0.0.1:8000/search -H "Content-Type: application/json" -d "{\"question\":\"How do I validate each list item?\",\"version\":\"1.10\"}"
+curl.exe -s http://127.0.0.1:8000/search -H "Content-Type: application/json" -d "{\"question\":\"How do I generate JSON Schema for a Pydantic model?\",\"version\":\"1.10\"}"
+curl.exe -s http://127.0.0.1:8000/search -H "Content-Type: application/json" -d "{\"question\":\"How do I generate JSON Schema for a Pydantic model?\",\"version\":\"2.7\"}"
 ```
 
-`/search` 先按版本选择索引，再执行 FAISS、BM25 和 RRF。把版本改为 `2.7` 会返回 2.7 的资料，省略版本使用配置的默认版本，指定 `9.9` 返回空结果。`/query` 也接收版本参数，生成阶段仍需要模型 API 凭据。`/config` 显示可用版本和默认版本。设置 `RAG_VERSION_DOCUMENT_DIR=` 并重启，即可回到普通语料模式。
+`/search` 先按版本选择索引，再执行 FAISS、BM25 和 RRF。把版本改为 `2.7` 会返回 2.7 的资料，省略版本使用配置的默认版本，指定 `9.9` 返回空结果。网页的版本选项来自 `/config`，回答走 `/query` 并需要模型 API 凭据。设置 `RAG_DOCUMENT_DIR` 为普通语料目录并清空 `RAG_VERSION_DOCUMENT_DIR` 后重启，可以切到普通语料模式。
 
-不设变量时使用 `data/sample.txt` 和 `data/rag_operations.txt`，默认 `paragraph`。上面的演示显式启用 FastAPI 扩展语料与 token 切块。服务启动时重建内存索引，更改资料或配置后需重启。
-
-恢复原始样例：
-
-```bat
-set "RAG_DOCUMENT_DIR="
-set "RAG_CHUNKING="
-```
+服务启动时重建内存索引，更改资料或配置后需重启。无语料目录配置时，服务默认加载上述 Pydantic 文档。
 
 MiniLM 配置文本上限 256 tokens，`markdown_tokens` 计入标题与特殊 token，并检查入库长度。解析器不是完整 Markdown 实现；展开的代码片段不保证可独立执行。
 

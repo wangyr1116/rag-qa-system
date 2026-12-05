@@ -1,0 +1,128 @@
+[
+  {
+    "version": "1.10",
+    "tag": "v1.10.15",
+    "file": "1.10/models.md",
+    "url": "https://raw.githubusercontent.com/pydantic/pydantic/v1.10.15/docs/usage/models.md",
+    "sha256": "93a04c0e93631d0e7be8910014a3176b07502b4852e5ba606ffa693d7c2a6c21"
+  },
+  {
+    "version": "1.10",
+    "tag": "v1.10.15",
+    "file": "1.10/validators.md",
+    "url": "https://raw.githubusercontent.com/pydantic/pydantic/v1.10.15/docs/usage/validators.md",
+    "sha256": "d310eb09d07df7eb75382fca955e2fdc38af5d7f89ce329afe818177cab4088d"
+  },
+  {
+    "version": "1.10",
+    "tag": "v1.10.15",
+    "file": "1.10/exporting_models.md",
+    "url": "https://raw.githubusercontent.com/pydantic/pydantic/v1.10.15/docs/usage/exporting_models.md",
+    "sha256": "a03261c6f99e155cbc6f302c6558478a6b21535c1f70c3d467ceffbf9ea05139"
+  },
+  {
+    "version": "1.10",
+    "tag": "v1.10.15",
+    "file": "1.10/model_config.md",
+    "url": "https://raw.githubusercontent.com/pydantic/pydantic/v1.10.15/docs/usage/model_config.md",
+    "sha256": "61536853429f1286b9d024e3f9fa3461cd88c78a217e58968e9d23fdaf3d191d"
+  },
+  {
+    "version": "1.10",
+    "tag": "v1.10.15",
+    "file": "1.10/types.md",
+    "url": "https://raw.githubusercontent.com/pydantic/pydantic/v1.10.15/docs/usage/types.md",
+    "sha256": "05619327f7cd44cafc7089de4d5069a2bf507b73899cb746ccf6bdf83777260e"
+  },
+  {
+    "version": "1.10",
+    "tag": "v1.10.15",
+    "file": "1.10/schema.md",
+    "url": "https://raw.githubusercontent.com/pydantic/pydantic/v1.10.15/docs/usage/schema.md",
+    "sha256": "74975f09e1b284f6bb152aedfa3312bda554a6158f59bfe252480693209c72be"
+  },
+  {
+    "version": "1.10",
+    "tag": "v1.10.15",
+    "file": "1.10/settings.md",
+    "url": "https://raw.githubusercontent.com/pydantic/pydantic/v1.10.15/docs/usage/settings.md",
+    "sha256": "a9bc95cc65dade75592a58c29fc9da03579b07a72b12bf3ce36aaee7123b56ee"
+  },
+  {
+    "version": "1.10",
+    "tag": "v1.10.15",
+    "file": "1.10/dataclasses.md",
+    "url": "https://raw.githubusercontent.com/pydantic/pydantic/v1.10.15/docs/usage/dataclasses.md",
+    "sha256": "44dfba7a7c4e3ea7d44bd3bf043e150e0fa3efc3c1bb65c06a3b95c8ba1e594e"
+  },
+  {
+    "version": "1.10",
+    "tag": "v1.10.15",
+    "file": "1.10/LICENSE",
+    "url": "https://raw.githubusercontent.com/pydantic/pydantic/v1.10.15/LICENSE",
+    "sha256": "9e3946690ac88b6b73e8f001a0586af13568be8852fd514e4393f39761764387"
+  },
+  {
+    "version": "2.7",
+    "tag": "v2.7.4",
+    "file": "2.7/models.md",
+    "url": "https://raw.githubusercontent.com/pydantic/pydantic/v2.7.4/docs/concepts/models.md",
+    "sha256": "8cb75405555cae1ea233aab26294e060ea62f71a9d8e011fd46cdc89511425e2"
+  },
+  {
+    "version": "2.7",
+    "tag": "v2.7.4",
+    "file": "2.7/validators.md",
+    "url": "https://raw.githubusercontent.com/pydantic/pydantic/v2.7.4/docs/concepts/validators.md",
+    "sha256": "f404fc11bd21b0296528eb7ce15d0af1af83b5d820b465d78e81d764f8f6d332"
+  },
+  {
+    "version": "2.7",
+    "tag": "v2.7.4",
+    "file": "2.7/serialization.md",
+    "url": "https://raw.githubusercontent.com/pydantic/pydantic/v2.7.4/docs/concepts/serialization.md",
+    "sha256": "8dd92cd55efff2383cc30b310fe27eeb633eec4a92384a49b5198e870c06f537"
+  },
+  {
+    "version": "2.7",
+    "tag": "v2.7.4",
+    "file": "2.7/fields.md",
+    "url": "https://raw.githubusercontent.com/pydantic/pydantic/v2.7.4/docs/concepts/fields.md",
+    "sha256": "f13cfea10fa8d69aff6eaa3cd02ec59bf3462500711be85ae399ed94663e74ae"
+  },
+  {
+    "version": "2.7",
+    "tag": "v2.7.4",
+    "file": "2.7/json_schema.md",
+    "url": "https://raw.githubusercontent.com/pydantic/pydantic/v2.7.4/docs/concepts/json_schema.md",
+    "sha256": "d859f59627d605db6779b63d5782ee152c72f15dfcfd2016831dd770a601e17d"
+  },
+  {
+    "version": "2.7",
+    "tag": "v2.7.4",
+    "file": "2.7/types.md",
+    "url": "https://raw.githubusercontent.com/pydantic/pydantic/v2.7.4/docs/concepts/types.md",
+    "sha256": "35def41ea74bc79def9694860577e55daa1e3adc55e3e916e69ecf1faed2a21d"
+  },
+  {
+    "version": "2.7",
+    "tag": "v2.7.4",
+    "file": "2.7/dataclasses.md",
+    "url": "https://raw.githubusercontent.com/pydantic/pydantic/v2.7.4/docs/concepts/dataclasses.md",
+    "sha256": "90b9d8fb3d8002f0ea03122ca5136d6fdbbcbe33a35a4ec1afd6f95264bd8f3b"
+  },
+  {
+    "version": "2.7",
+    "tag": "v2.7.4",
+    "file": "2.7/migration.md",
+    "url": "https://raw.githubusercontent.com/pydantic/pydantic/v2.7.4/docs/migration.md",
+    "sha256": "55f31611b8e2eb80a1515070a42c8c80d744dfc4096a9b70e88c309437227237"
+  },
+  {
+    "version": "2.7",
+    "tag": "v2.7.4",
+    "file": "2.7/LICENSE",
+    "url": "https://raw.githubusercontent.com/pydantic/pydantic/v2.7.4/LICENSE",
+    "sha256": "a9e186f3ca16b5eef84318e7a701721351a00cb7b8ae3a4394b67b49e3529ef3"
+  }
+]

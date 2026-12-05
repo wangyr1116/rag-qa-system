@@ -25,12 +25,16 @@ def list_document_paths(root: Path) -> list[str]:
 
 def resolve_version_paths() -> tuple[dict[str, list[str]], str | None]:
     directory = os.getenv("RAG_VERSION_DOCUMENT_DIR", "").strip()
+    default_version = os.getenv("RAG_DEFAULT_VERSION", "").strip()
     if not directory:
-        return {}, None
-    root = Path(directory)
+        if os.getenv("RAG_DOCUMENT_DIR", "").strip():
+            return {}, None
+        root = Path(__file__).resolve().parents[1] / "knowledge" / "pydantic_official"
+        default_version = default_version or "2.7"
+    else:
+        root = Path(directory)
     if not root.is_dir():
         raise ValueError(f"版本资料目录不存在或不是文件夹：{root}")
-    default_version = os.getenv("RAG_DEFAULT_VERSION", "").strip()
     version_directories = {path.name: path for path in sorted(root.iterdir()) if path.is_dir()}
     if default_version not in version_directories:
         raise ValueError("RAG_DEFAULT_VERSION 必须指定一个存在的版本资料子目录")

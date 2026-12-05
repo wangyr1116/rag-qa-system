@@ -99,9 +99,10 @@ def split_large_unit(prefix: str, unit: str, count_tokens, limit: int) -> list[s
         pieces.append(wrap(current))
     return pieces
 def split_markdown_section(section: str, count_tokens, limit: int) -> list[str]:
-    prefix, separator, body = section.partition("\n\n")
-    if not separator:
-        raise ValueError("小节缺少标题与正文分隔")
+    if re.match(r"^#{1,6}\s+", section):
+        prefix, _, body = section.partition("\n\n")
+    else:
+        prefix, body = "", section
 
     parts = re.split(
         r"(^```[^\n]*\n.*?^```[ \t]*$)",
@@ -134,11 +135,11 @@ def split_markdown_section(section: str, count_tokens, limit: int) -> list[str]:
         if count_tokens(candidate) <= limit:
             current = combined
         else:
-            chunks.append(f"{prefix}\n\n{current}")
+            chunks.append(f"{prefix}\n\n{current}".strip())
             current = unit
 
     if current:
-        chunks.append(f"{prefix}\n\n{current}")
+        chunks.append(f"{prefix}\n\n{current}".strip())
     return chunks
 def chunk_document(
     text: str,
