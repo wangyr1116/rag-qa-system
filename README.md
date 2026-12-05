@@ -146,7 +146,7 @@ MiniLM 配置文本上限 256 tokens，`markdown_tokens` 计入标题与特殊 t
 | [15 题](data/fastapi_rerank_dev_cases.json) | 13/15 | 13/15 | 161.8 ms |
 | [24 题](data/fastapi_rerank_followup_cases.json) | 19/24 | 22/24 | 约 171 ms |
 
-命中表示前 3 个切块中有题目预先标注的文档和证据片段。耗时包含配对、打分和排序，不含模型加载，复跑时间随机器变化。小样本结果支持保留 RRF 作为线上接口的默认排序，Cross-Encoder 通过离线评测的 `--rerank` 开启。
+命中表示前 3 个切块中有题目预先标注的文档和证据片段。耗时包含配对、打分和排序，不含模型加载，复跑时间随机器变化。离线评测通过 `--rerank` 开启 Cross-Encoder。
 
 在 Windows CMD 的仓库目录下运行。每条命令都会在同一次评测中输出 RRF 和重排结果，无需生成模型 API Key：
 
@@ -155,6 +155,19 @@ set "RAG_DOCUMENT_DIR=knowledge\fastapi_expanded"
 uv run --locked python eval_retrieval.py --cases data/fastapi_rerank_dev_cases.json --chunking markdown_tokens --top-k 3 --rerank
 uv run --locked python eval_retrieval.py --cases data/fastapi_rerank_followup_cases.json --chunking markdown_tokens --top-k 3 --rerank
 ```
+
+### 服务开关与双版本回归
+
+默认使用 RRF。在 Windows CMD 启动服务前执行 `set "RAG_RERANK=1"`，即可让 `/search`、`/prepare` 和 `/query` 共用重排。此时 `/config` 显示 `hybrid_rrf_rerank`，清空变量后重启恢复默认策略。
+
+用 [Pydantic 双版本开发集](data/pydantic_rerank_dev_cases.json) 对同一个真实 `/search` 入口做开关对照。固定 16 篇、677 块语料与查询版本，6 个问题分别查询 1.10 和 2.7，共 12 个用例：
+
+| 配置 | Top-3 指定证据命中 | 本机接口耗时中位数 |
+| --- | ---: | ---: |
+| RRF | 7/12 | 12.1 ms |
+| RRF + Cross-Encoder | 10/12 | 182.7 ms |
+
+两组候选均来自请求指定版本。指标基于开发样本和一次 CPU 测量，包含接口与检索耗时，不含模型加载或回答生成。
 
 ## 测试与文件导航
 

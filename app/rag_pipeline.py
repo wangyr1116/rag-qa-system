@@ -3,14 +3,16 @@ from app.llm_client import LLMClient
 from app.citations import find_valid_citations
 from time import perf_counter
 from app.fusion import fuse_rankings
+from app.reranker import rerank_candidates
 class RAGPipeline:
-    def __init__(self, vector_store, llm_client=None, *, version_stores=None, default_version=None):
+    def __init__(self, vector_store, llm_client=None, *, version_stores=None, default_version=None, reranker=None):
         self.vector_store = vector_store
         self.llm_client = llm_client
         self.version_stores = version_stores or {}
         if default_version is not None and default_version not in self.version_stores:
             raise ValueError(f"Unknown default version: {default_version}")
         self.default_version = default_version
+        self.reranker = reranker
 
     def retrieve(self, question: str, top_k: int = 3, *, version: str | None = None) -> list:
         selected_version = self.default_version if version is None else version
@@ -23,7 +25,12 @@ class RAGPipeline:
             "vector": store.search(question, top_k=10),
             "lexical": store.search_lexical(question, top_k=10),
         }
-        return fuse_rankings(rankings, top_k=top_k)
+        if self.reranker is None:
+            return fuse_rankings(rankings, top_k=top_k)
+        candidates = fuse_rankings(rankings, top_k=max(10, top_k))
+        if not candidates:
+            return []
+        return rerank_candidates(self.reranker, question, candidates, top_k)
     def prepare(self, question: str, top_k: int = 3, *, version: str | None = None) -> dict:
         results = self.retrieve(question, top_k=top_k, version=version)
         contexts = [

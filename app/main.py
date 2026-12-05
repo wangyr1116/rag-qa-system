@@ -5,6 +5,7 @@ from app.document_loader import load_text_files
 from app.chunker import chunk_document
 from app.vector_store import VectorStore
 from app.rag_pipeline import RAGPipeline
+from app.reranker import MODEL_NAME, build_reranker
 from pathlib import Path
 import os
 from fastapi.responses import FileResponse
@@ -76,8 +77,9 @@ async def lifespan(app: FastAPI):
         "chunk_count": sum(item["chunk_count"] for item in document_stats),
         "documents": document_stats,
     }
+    reranker = build_reranker() if os.getenv("RAG_RERANK") == "1" else None
     app.state.pipeline = RAGPipeline(
-        store, version_stores=version_stores, default_version=default_version
+        store, version_stores=version_stores, default_version=default_version, reranker=reranker,
     )
     app.state.model = store.model
     app.state.index = store.index
@@ -108,7 +110,8 @@ def config():
         "chunk_size": CHUNK_SIZE,
         "chunk_overlap": CHUNK_OVERLAP,
         "retrieval": {
-            "strategy": "hybrid_rrf",
+            "strategy": "hybrid_rrf_rerank" if pipeline.reranker is not None else "hybrid_rrf",
+            "rerank_model": MODEL_NAME if pipeline.reranker is not None else None,
             "candidate_k_per_channel": 10,
             "rrf_constant": 60,
             "default_top_k": 3,

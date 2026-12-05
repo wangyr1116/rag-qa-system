@@ -1,0 +1,86 @@
+[
+  {
+    "id": "schema-1.10",
+    "question": "How do I generate JSON Schema for a Pydantic model?",
+    "version": "1.10",
+    "source": "knowledge/pydantic_official/1.10/schema.md",
+    "evidence": "`BaseModel.schema` will return a dict"
+  },
+  {
+    "id": "schema-2.7",
+    "question": "How do I generate JSON Schema for a Pydantic model?",
+    "version": "2.7",
+    "source": "knowledge/pydantic_official/2.7/json_schema.md",
+    "evidence": "returns a jsonable dict of a model's schema."
+  },
+  {
+    "id": "json-export-1.10",
+    "question": "How can I serialize a model instance to a JSON string?",
+    "version": "1.10",
+    "source": "knowledge/pydantic_official/1.10/exporting_models.md",
+    "evidence": "method will serialise a model to JSON"
+  },
+  {
+    "id": "json-export-2.7",
+    "question": "How can I serialize a model instance to a JSON string?",
+    "version": "2.7",
+    "source": "knowledge/pydantic_official/2.7/serialization.md",
+    "evidence": "serializes a model directly to a JSON-encoded string"
+  },
+  {
+    "id": "json-input-1.10",
+    "question": "Which method validates a raw JSON string against a model?",
+    "version": "1.10",
+    "source": "knowledge/pydantic_official/1.10/models.md",
+    "evidence": "this takes a *str* or *bytes* and parses it as *json*"
+  },
+  {
+    "id": "json-input-2.7",
+    "question": "Which method validates a raw JSON string against a model?",
+    "version": "2.7",
+    "source": "knowledge/pydantic_official/2.7/models.md",
+    "evidence": "a utility for validating the given JSON data against the Pydantic model"
+  },
+  {
+    "id": "orm-1.10",
+    "question": "How can I read model fields from attributes on an ORM object?",
+    "version": "1.10",
+    "source": "knowledge/pydantic_official/1.10/models.md",
+    "evidence": "The special constructor `from_orm` must be used"
+  },
+  {
+    "id": "orm-2.7",
+    "question": "How can I read model fields from attributes on an ORM object?",
+    "version": "2.7",
+    "source": "knowledge/pydantic_official/2.7/migration.md",
+    "evidence": "as long as you've set `from_attributes=True`"
+  },
+  {
+    "id": "alias-1.10",
+    "question": "How do I accept the field name as well as an alias when creating a model?",
+    "version": "1.10",
+    "source": "knowledge/pydantic_official/1.10/model_config.md",
+    "evidence": "allow_population_by_field_name"
+  },
+  {
+    "id": "alias-2.7",
+    "question": "How do I accept the field name as well as an alias when creating a model?",
+    "version": "2.7",
+    "source": "knowledge/pydantic_official/2.7/migration.md",
+    "evidence": "allow_population_by_field_name` → `populate_by_name"
+  },
+  {
+    "id": "list-1.10",
+    "question": "How can I apply validation to each item in a list field?",
+    "version": "1.10",
+    "source": "knowledge/pydantic_official/1.10/validators.md",
+    "evidence": "passing `each_item=True` will result in"
+  },
+  {
+    "id": "list-2.7",
+    "question": "How can I apply validation to each item in a list field?",
+    "version": "2.7",
+    "source": "knowledge/pydantic_official/2.7/migration.md",
+    "evidence": "does not have the `each_item` keyword argument"
+  }
+]

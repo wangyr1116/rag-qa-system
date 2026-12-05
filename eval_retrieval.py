@@ -13,7 +13,7 @@ from pathlib import Path
 from app.fusion import fuse_rankings
 from time import perf_counter
 from statistics import median
-from sentence_transformers import CrossEncoder
+from app.reranker import build_reranker, rerank_candidates
 parser = argparse.ArgumentParser()
 parser.add_argument("--top-k", type=int, default=3, help="Evaluate retrieval evidence hits")
 parser.add_argument(
@@ -31,7 +31,7 @@ if args.rerank and not args.cases:#传入就要指定题集
 
 reranker = None
 if args.rerank:
-    reranker = CrossEncoder("cross-encoder/ms-marco-MiniLM-L6-v2", device="cpu")
+    reranker = build_reranker()
 if args.top_k < 1:
     parser.error("--top-k must be at least 1")
 top_k = args.top_k
@@ -117,11 +117,7 @@ def evaluate_cases(cases_path, dataset_name):
         print(case["id"], "融合命中：", hybrid_hit)
         if reranker is not None and hybrid_candidates:
             started = perf_counter()
-            pairs = [(case["question"], item["chunk"]) for item in hybrid_candidates]
-            scores = reranker.predict(pairs, show_progress_bar=False)
-            scored = list(zip(scores, hybrid_candidates, strict=True))
-            scored.sort(key=lambda x: x[0], reverse=True)
-            reranked = [item for score, item in scored[:top_k]]
+            reranked = rerank_candidates(reranker, case["question"], hybrid_candidates, top_k)
             rerank_ms = (perf_counter() - started) * 1000
             rerank_timings_ms.append(rerank_ms)
 
