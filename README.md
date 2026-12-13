@@ -137,6 +137,16 @@ curl.exe -s http://127.0.0.1:8000/search -H "Content-Type: application/json" -d 
 
 MiniLM 配置文本上限 256 tokens，`markdown_tokens` 计入标题与特殊 token，并检查入库长度。解析器不是完整 Markdown 实现；展开的代码片段不保证可独立执行。
 
+### 演示界面截图
+
+网页问答页提供版本选择；Swagger UI 可查看完整 API，或直接试用按版本检索的 `/search`。
+
+![网页问答界面与资料版本选择](docs/images/rag-web-ui.png)
+
+![Swagger UI 中的版本检索请求](docs/images/rag-search-api.png)
+
+![RAG QA System API 文档](docs/images/rag-api-docs.png)
+
 ## 离线重排对照
 
 在同一份 FastAPI 语料上比较 RRF 与 Cross-Encoder。FAISS 和 BM25 各召回 10 条，RRF 融合后最多取 10 条候选。两组分别直接取前 3 条，或由 `cross-encoder/ms-marco-MiniLM-L6-v2` 在 CPU 上对同一批候选重排后取前 3 条。
