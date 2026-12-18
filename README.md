@@ -17,6 +17,17 @@
 
 ## 数据流
 
+## 退款排障知识库（Support M2）
+
+使用 `RAG_CORPUS=refund` 启用退款 Runbook；默认 Pydantic 版本检索模式仍可使用。PowerShell：
+
+```powershell
+$env:RAG_CORPUS='refund'
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+离线评测：`uv run python eval_retrieval.py --cases data/m2_refund_eval_cases.json --top-k 5`。六道业务证据题仅反映小样本检索效果。资料区分本地沙箱规则与外部公开文档。
+
 ```mermaid
 flowchart LR
     D[本地文档] --> C[切块与来源]

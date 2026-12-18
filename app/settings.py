@@ -2,6 +2,8 @@ import os
 from pathlib import Path
 
 def resolve_source_paths() -> list[str]:
+    if os.getenv("RAG_CORPUS", "").strip() == "refund":
+        return ["data/sample.txt", "data/rag_operations.txt", "data/local_refund_runbook.md", "data/external_refund_sources.md"]
     directory = os.getenv("RAG_DOCUMENT_DIR", "").strip()
     if not directory:
         return ["data/sample.txt", "data/rag_operations.txt"]
@@ -24,6 +26,8 @@ def list_document_paths(root: Path) -> list[str]:
 
 
 def resolve_version_paths() -> tuple[dict[str, list[str]], str | None]:
+    if os.getenv("RAG_CORPUS", "").strip() == "refund":
+        return {}, None
     directory = os.getenv("RAG_VERSION_DOCUMENT_DIR", "").strip()
     default_version = os.getenv("RAG_DEFAULT_VERSION", "").strip()
     if not directory:
@@ -44,7 +48,7 @@ def resolve_version_paths() -> tuple[dict[str, list[str]], str | None]:
 
 
 SOURCE_PATHS = resolve_source_paths()
-CHUNKING = os.getenv("RAG_CHUNKING", "paragraph").strip()
+CHUNKING = os.getenv("RAG_CHUNKING", "fixed" if os.getenv("RAG_CORPUS", "").strip() == "refund" else "paragraph").strip()
 if CHUNKING not in {"fixed", "paragraph", "markdown_sections", "markdown_tokens"}:
     raise ValueError(f"未知切块策略：{CHUNKING}")
 CHUNK_SIZE, CHUNK_OVERLAP = 150, 30

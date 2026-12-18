@@ -1,0 +1,55 @@
+[
+  {
+    "id": "m2_amount_exceeded",
+    "question": "退款80元但订单最多只能退70元，门户应该返回什么？累计退款金额会变吗？",
+    "source": "data/local_refund_runbook.md",
+    "evidence_any": [
+      "当申请退款金额大于订单当前可退金额时，门户返回 HTTP 422 和错误码 `REFUND_AMOUNT_EXCEEDED`",
+      "超额退款事务会回滚，退款记录不会插入，订单累计退款金额保持不变。"
+    ]
+  },
+  {
+    "id": "m2_idempotency_conflict",
+    "question": "同一个幂等键但是退款金额不同，应该怎么处理？能不能换个新键重试？",
+    "source": "data/local_refund_runbook.md",
+    "evidence_any": [
+      "同键不同参数返回 HTTP 409 和 `IDEMPOTENCY_KEY_CONFLICT`。",
+      "禁止为了让测试成功而更换一个新的幂等键重新退款。"
+    ]
+  },
+  {
+    "id": "m2_unknown_result",
+    "question": "退款请求超时了，调用方不知道有没有成功，应该直接再退一次吗？",
+    "source": "data/local_refund_runbook.md",
+    "evidence_any": [
+      "应优先按原幂等键查询退款结果。",
+      "使用完全相同的订单号、金额、币种和幂等键重放时，门户返回原退款结果且不会新增退款单。"
+    ]
+  },
+  {
+    "id": "m2_user_confirmation",
+    "question": "Agent 自动复测通过以后，工单能直接标记为 resolved 吗？",
+    "source": "data/local_refund_runbook.md",
+    "evidence_any": [
+      "只有接入方调用确认接口并返回 `confirmed`，工单才进入 `resolved`。",
+      "如果接入方验证失败，工单应回到 `investigating`。"
+    ]
+  },
+  {
+    "id": "m2_agent_boundary",
+    "question": "Agent 能不能自己把失败退款金额改成可退金额，或者直接连数据库执行 SQL？",
+    "source": "data/local_refund_runbook.md",
+    "evidence_any": [
+      "Agent 不得直接连接门户 MySQL，也不得执行任意 SQL。",
+      "Agent 不得自行修改原订单退款金额或生成新的幂等键。"
+    ]
+  },
+  {
+    "id": "m2_external_stripe_idempotency",
+    "question": "Stripe 官方文档如何说明相同幂等键但请求参数不同的情况？",
+    "source": "data/external_refund_sources.md",
+    "evidence_any": [
+      "如果相同键对应的请求参数与原始请求不同，幂等层会返回错误，防止误用。"
+    ]
+  }
+]
