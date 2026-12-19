@@ -1,6 +1,6 @@
 # RAG QA System
 
-面向 Pydantic 版本迁移的检索增强问答：默认加载 1.10 和 2.7 两套知识库，可在网页选择版本。以 FAISS + BM25 双路召回和 RRF 融合，为问答提供可追溯的证据。
+面向技术支持的独立知识检索服务，支持 Pydantic 版本迁移、FastAPI 文档及退款排障手册。以 FAISS + BM25 双路召回、RRF 融合和可选 Cross-Encoder 重排提供可追溯证据，可独立问答，也为 [Support Agent](https://github.com/wangyr1116/support-agent) 的固定 Workflow 与动态 MCP Agent 提供统一检索接口。
 
 **Python 3.14+ · FastAPI · Sentence Transformers · FAISS · BM25 · RRF**
 
@@ -15,9 +15,7 @@
 - **可复用接口**：`/search` 和 `/prepare` 不调用生成模型；[Support Agent](https://github.com/wangyr1116/support-agent) 通过 `/search` 复用检索。
 - **小样本评测**：6 道冻结留出题，向量 Top-3 证据命中 3/6、混合检索 4/6。这不是回答准确率，也不证明普遍或稳定提升。
 
-## 数据流
-
-## 退款排障知识库（Support M2）
+## 退款排障知识库
 
 使用 `RAG_CORPUS=refund` 启用退款 Runbook；默认 Pydantic 版本检索模式仍可使用。PowerShell：
 
@@ -26,7 +24,9 @@ $env:RAG_CORPUS='refund'
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-离线评测：`uv run python eval_retrieval.py --cases data/m2_refund_eval_cases.json --top-k 5`。六道业务证据题仅反映小样本检索效果。资料区分本地沙箱规则与外部公开文档。
+离线评测：`uv run python eval_retrieval.py --cases data/m2_refund_eval_cases.json --top-k 5`，独立复跑证据命中为 6/6。资料区分本地沙箱规则与外部公开文档。M3 联调中固定 Workflow 的 12 次检索及动态 Agent 的 4 次检索均成功返回候选，实际诊断结果见 [对照实验报告](https://github.com/wangyr1116/support-agent/blob/main/docs/M3_FINAL_VERIFICATION.md)。三个语料模式通过启动配置选择。
+
+## 数据流
 
 ```mermaid
 flowchart LR
