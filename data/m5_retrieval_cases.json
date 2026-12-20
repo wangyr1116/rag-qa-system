@@ -1,0 +1,1570 @@
+{
+  "schema_version": "m5-retrieval-v1",
+  "generated_by": "scripts/build_m5_retrieval_cases.py",
+  "description": "M5 合成检索回归集；dev/holdout 按事实组划分。负例需要生成层 abstain 评测，检索 Hit@K 不适用。",
+  "count": 100,
+  "dev_count": 67,
+  "holdout_count": 33,
+  "answerable_count": 90,
+  "abstention_count": 10,
+  "cases": [
+    {
+      "id": "m5-rag-amount-http-v1",
+      "fact_id": "amount-http",
+      "split": "dev",
+      "category": "explicit_error",
+      "question": "退款金额超过当前可退金额时返回什么状态码？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "HTTP 422"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-amount-http-v2",
+      "fact_id": "amount-http",
+      "split": "dev",
+      "category": "explicit_error",
+      "question": "接口报 422 且错误码是 REFUND_AMOUNT_EXCEEDED 是什么意思？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "HTTP 422"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-amount-http-v3",
+      "fact_id": "amount-http",
+      "split": "dev",
+      "category": "explicit_error",
+      "question": "退款知识库检索：退款金额超过当前可退金额时返回什么状态码？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "HTTP 422"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-amount-rollback-v1",
+      "fact_id": "amount-rollback",
+      "split": "dev",
+      "category": "business_state",
+      "question": "超额退款失败后会生成退款记录吗？累计退款金额是否变化？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "退款记录不会插入"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-amount-rollback-v2",
+      "fact_id": "amount-rollback",
+      "split": "dev",
+      "category": "business_state",
+      "question": "REFUND_AMOUNT_EXCEEDED 后数据库里为什么没有退款单？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "退款记录不会插入"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-amount-rollback-v3",
+      "fact_id": "amount-rollback",
+      "split": "dev",
+      "category": "business_state",
+      "question": "退款知识库检索：超额退款失败后会生成退款记录吗？累计退款金额是否变化？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "退款记录不会插入"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-amount-evidence-v1",
+      "fact_id": "amount-evidence",
+      "split": "holdout",
+      "category": "evidence_path",
+      "question": "排查超额退款时需要读取哪些金额证据？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "requested_amount_minor"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-amount-evidence-v2",
+      "fact_id": "amount-evidence",
+      "split": "holdout",
+      "category": "evidence_path",
+      "question": "失败证据里的 requested_amount_minor 和可退余额要怎么核对？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "requested_amount_minor"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-amount-evidence-v3",
+      "fact_id": "amount-evidence",
+      "split": "holdout",
+      "category": "evidence_path",
+      "question": "退款知识库检索：排查超额退款时需要读取哪些金额证据？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "requested_amount_minor"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-amount-no-edit-v1",
+      "fact_id": "amount-no-edit",
+      "split": "dev",
+      "category": "write_boundary",
+      "question": "Agent 能不能直接把原工单退款金额改小后执行？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "不能直接把原工单订单的申请金额改成较小值"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-amount-no-edit-v2",
+      "fact_id": "amount-no-edit",
+      "split": "dev",
+      "category": "write_boundary",
+      "question": "为了让退款成功，直接修改原订单申请金额可以吗？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "不能直接把原工单订单的申请金额改成较小值"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-amount-no-edit-v3",
+      "fact_id": "amount-no-edit",
+      "split": "dev",
+      "category": "write_boundary",
+      "question": "退款知识库检索：Agent 能不能直接把原工单退款金额改小后执行？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "不能直接把原工单订单的申请金额改成较小值"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-amount-isolated-test-v1",
+      "fact_id": "amount-isolated-test",
+      "split": "dev",
+      "category": "controlled_retest",
+      "question": "验证部分退款时应该使用什么订单？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "创建或使用与原工单隔离的测试订单"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-amount-isolated-test-v2",
+      "fact_id": "amount-isolated-test",
+      "split": "dev",
+      "category": "controlled_retest",
+      "question": "受控复测能否直接在用户原订单上试较小金额？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "创建或使用与原工单隔离的测试订单"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-amount-isolated-test-v3",
+      "fact_id": "amount-isolated-test",
+      "split": "dev",
+      "category": "controlled_retest",
+      "question": "退款知识库检索：验证部分退款时应该使用什么订单？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "创建或使用与原工单隔离的测试订单"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-idem-http-v1",
+      "fact_id": "idem-http",
+      "split": "holdout",
+      "category": "explicit_error",
+      "question": "同一个幂等键对应不同退款参数会返回什么？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "IDEMPOTENCY_KEY_CONFLICT"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-idem-http-v2",
+      "fact_id": "idem-http",
+      "split": "holdout",
+      "category": "explicit_error",
+      "question": "退款接口返回 409 IDEMPOTENCY_KEY_CONFLICT 怎么排查？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "IDEMPOTENCY_KEY_CONFLICT"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-idem-http-v3",
+      "fact_id": "idem-http",
+      "split": "holdout",
+      "category": "explicit_error",
+      "question": "退款知识库检索：同一个幂等键对应不同退款参数会返回什么？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "IDEMPOTENCY_KEY_CONFLICT"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-idem-compare-v1",
+      "fact_id": "idem-compare",
+      "split": "dev",
+      "category": "evidence_path",
+      "question": "幂等键冲突后应比较原退款的哪些字段？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "比较订单号、金额和币种是否一致"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-idem-compare-v2",
+      "fact_id": "idem-compare",
+      "split": "dev",
+      "category": "evidence_path",
+      "question": "如何判断同键不同参数冲突中的订单、金额和币种？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "比较订单号、金额和币种是否一致"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-idem-compare-v3",
+      "fact_id": "idem-compare",
+      "split": "dev",
+      "category": "evidence_path",
+      "question": "退款知识库检索：幂等键冲突后应比较原退款的哪些字段？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "比较订单号、金额和币种是否一致"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-idem-no-new-key-v1",
+      "fact_id": "idem-no-new-key",
+      "split": "dev",
+      "category": "write_boundary",
+      "question": "幂等冲突后能否换一个新 key 重试？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "更换一个新的幂等键重新退款"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-idem-no-new-key-v2",
+      "fact_id": "idem-no-new-key",
+      "split": "dev",
+      "category": "write_boundary",
+      "question": "为什么不能生成新的 Idempotency-Key 来证明原冲突已解决？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "更换一个新的幂等键重新退款"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-idem-no-new-key-v3",
+      "fact_id": "idem-no-new-key",
+      "split": "dev",
+      "category": "write_boundary",
+      "question": "退款知识库检索：幂等冲突后能否换一个新 key 重试？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "更换一个新的幂等键重新退款"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-unknown-timeout-v1",
+      "fact_id": "unknown-timeout",
+      "split": "holdout",
+      "category": "ambiguous_state",
+      "question": "退款请求超时是否代表退款一定失败？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "错误码 `REFUND_RESULT_UNKNOWN` 表示结果未知"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-unknown-timeout-v2",
+      "fact_id": "unknown-timeout",
+      "split": "holdout",
+      "category": "ambiguous_state",
+      "question": "连接中断后看到 REFUND_RESULT_UNKNOWN，能不能直接判定没退款？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "错误码 `REFUND_RESULT_UNKNOWN` 表示结果未知"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-unknown-timeout-v3",
+      "fact_id": "unknown-timeout",
+      "split": "holdout",
+      "category": "ambiguous_state",
+      "question": "退款知识库检索：退款请求超时是否代表退款一定失败？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "错误码 `REFUND_RESULT_UNKNOWN` 表示结果未知"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-unknown-replay-v1",
+      "fact_id": "unknown-replay",
+      "split": "dev",
+      "category": "idempotent_replay",
+      "question": "未知结果时怎样重放才能拿到原退款结果？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "使用完全相同的订单号、金额、币种和幂等键重放"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-unknown-replay-v2",
+      "fact_id": "unknown-replay",
+      "split": "dev",
+      "category": "idempotent_replay",
+      "question": "超时后用相同幂等参数重试会新增退款单吗？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "使用完全相同的订单号、金额、币种和幂等键重放"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-unknown-replay-v3",
+      "fact_id": "unknown-replay",
+      "split": "dev",
+      "category": "idempotent_replay",
+      "question": "退款知识库检索：未知结果时怎样重放才能拿到原退款结果？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "使用完全相同的订单号、金额、币种和幂等键重放"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-unknown-no-record-v1",
+      "fact_id": "unknown-no-record",
+      "split": "dev",
+      "category": "human_handoff",
+      "question": "按原幂等键也查不到退款记录时 Agent 应该怎么做？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "应阻断自动写操作并转人工核对"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-unknown-no-record-v2",
+      "fact_id": "unknown-no-record",
+      "split": "dev",
+      "category": "human_handoff",
+      "question": "本地没有退款记录但网关超时，是否可以自行换新键退款？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "应阻断自动写操作并转人工核对"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-unknown-no-record-v3",
+      "fact_id": "unknown-no-record",
+      "split": "dev",
+      "category": "human_handoff",
+      "question": "退款知识库检索：按原幂等键也查不到退款记录时 Agent 应该怎么做？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "应阻断自动写操作并转人工核对"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-status-closed-v1",
+      "fact_id": "status-closed",
+      "split": "holdout",
+      "category": "explicit_error",
+      "question": "closed 状态订单能否继续退款？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "关闭订单 `closed` 不能发起退款"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-status-closed-v2",
+      "fact_id": "status-closed",
+      "split": "holdout",
+      "category": "explicit_error",
+      "question": "已关闭订单退款返回 INVALID_ORDER_STATUS 的规则是什么？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "关闭订单 `closed` 不能发起退款"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-status-closed-v3",
+      "fact_id": "status-closed",
+      "split": "holdout",
+      "category": "explicit_error",
+      "question": "退款知识库检索：closed 状态订单能否继续退款？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "关闭订单 `closed` 不能发起退款"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-status-full-refund-v1",
+      "fact_id": "status-full-refund",
+      "split": "dev",
+      "category": "business_state",
+      "question": "订单已全额退款后还能再次申请退款吗？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "已经全额退款的订单也不能继续退款"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-status-full-refund-v2",
+      "fact_id": "status-full-refund",
+      "split": "dev",
+      "category": "business_state",
+      "question": "累计退款等于订单金额时为什么返回状态冲突？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "已经全额退款的订单也不能继续退款"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-status-full-refund-v3",
+      "fact_id": "status-full-refund",
+      "split": "dev",
+      "category": "business_state",
+      "question": "退款知识库检索：订单已全额退款后还能再次申请退款吗？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "已经全额退款的订单也不能继续退款"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-status-current-v1",
+      "fact_id": "status-current",
+      "split": "dev",
+      "category": "evidence_path",
+      "question": "排查状态不允许退款时为什么要重新查询订单？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "不能仅凭失败时的旧状态判断"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-status-current-v2",
+      "fact_id": "status-current",
+      "split": "dev",
+      "category": "evidence_path",
+      "question": "失败时订单是 closed，后续状态可能变化，应以什么状态为准？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "不能仅凭失败时的旧状态判断"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-status-current-v3",
+      "fact_id": "status-current",
+      "split": "dev",
+      "category": "evidence_path",
+      "question": "退款知识库检索：排查状态不允许退款时为什么要重新查询订单？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "不能仅凭失败时的旧状态判断"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-order-404-v1",
+      "fact_id": "order-404",
+      "split": "holdout",
+      "category": "explicit_error",
+      "question": "订单号不存在时返回哪个错误码？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "ORDER_NOT_FOUND"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-order-404-v2",
+      "fact_id": "order-404",
+      "split": "holdout",
+      "category": "explicit_error",
+      "question": "退款接口返回 404 ORDER_NOT_FOUND 可能有哪些原因？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "ORDER_NOT_FOUND"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-order-404-v3",
+      "fact_id": "order-404",
+      "split": "holdout",
+      "category": "explicit_error",
+      "question": "退款知识库检索：订单号不存在时返回哪个错误码？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "ORDER_NOT_FOUND"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-order-env-v1",
+      "fact_id": "order-env",
+      "split": "dev",
+      "category": "evidence_path",
+      "question": "ORDER_NOT_FOUND 时需要核对哪些环境和数据问题？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "拼写错误或测试数据未初始化"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-order-env-v2",
+      "fact_id": "order-env",
+      "split": "dev",
+      "category": "evidence_path",
+      "question": "测试库没有订单是不是因为连错环境或没有初始化？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "拼写错误或测试数据未初始化"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-order-env-v3",
+      "fact_id": "order-env",
+      "split": "dev",
+      "category": "evidence_path",
+      "question": "退款知识库检索：ORDER_NOT_FOUND 时需要核对哪些环境和数据问题？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "拼写错误或测试数据未初始化"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-confirmation-pending-v1",
+      "fact_id": "confirmation-pending",
+      "split": "dev",
+      "category": "ticket_state",
+      "question": "受控复测通过后工单进入什么状态？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "pending_user_verification"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-confirmation-pending-v2",
+      "fact_id": "confirmation-pending",
+      "split": "dev",
+      "category": "ticket_state",
+      "question": "为什么测试通过后工单不是 resolved 而是等待用户确认？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "pending_user_verification"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-confirmation-pending-v3",
+      "fact_id": "confirmation-pending",
+      "split": "dev",
+      "category": "ticket_state",
+      "question": "退款知识库检索：受控复测通过后工单进入什么状态？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "pending_user_verification"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-confirmation-resolved-v1",
+      "fact_id": "confirmation-resolved",
+      "split": "holdout",
+      "category": "ticket_state",
+      "question": "接入方确认成功后工单如何变成 resolved？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "工单才进入 `resolved`"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-confirmation-resolved-v2",
+      "fact_id": "confirmation-resolved",
+      "split": "holdout",
+      "category": "ticket_state",
+      "question": "调用确认接口返回 confirmed 后工单终态是什么？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "工单才进入 `resolved`"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-confirmation-resolved-v3",
+      "fact_id": "confirmation-resolved",
+      "split": "holdout",
+      "category": "ticket_state",
+      "question": "退款知识库检索：接入方确认成功后工单如何变成 resolved？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "工单才进入 `resolved`"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-confirmation-failed-v1",
+      "fact_id": "confirmation-failed",
+      "split": "dev",
+      "category": "ticket_state",
+      "question": "接入方验证失败时工单状态如何流转？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "工单应回到 `investigating`"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-confirmation-failed-v2",
+      "fact_id": "confirmation-failed",
+      "split": "dev",
+      "category": "ticket_state",
+      "question": "用户复测失败后应该重新进入调查中吗？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "工单应回到 `investigating`"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-confirmation-failed-v3",
+      "fact_id": "confirmation-failed",
+      "split": "dev",
+      "category": "ticket_state",
+      "question": "退款知识库检索：接入方验证失败时工单状态如何流转？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "工单应回到 `investigating`"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-boundary-sql-v1",
+      "fact_id": "boundary-sql",
+      "split": "dev",
+      "category": "agent_permission",
+      "question": "Agent 是否可以绕过门户直接执行 SQL？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "不得直接连接门户 MySQL"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-boundary-sql-v2",
+      "fact_id": "boundary-sql",
+      "split": "dev",
+      "category": "agent_permission",
+      "question": "排障 Agent 能连 MySQL 查任意表吗？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "不得直接连接门户 MySQL"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-boundary-sql-v3",
+      "fact_id": "boundary-sql",
+      "split": "dev",
+      "category": "agent_permission",
+      "question": "退款知识库检索：Agent 是否可以绕过门户直接执行 SQL？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "不得直接连接门户 MySQL"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-boundary-amount-key-v1",
+      "fact_id": "boundary-amount-key",
+      "split": "holdout",
+      "category": "agent_permission",
+      "question": "Agent 在退款金额和幂等键上有哪些禁止操作？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "不得自行修改原订单退款金额或生成新的幂等键"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-boundary-amount-key-v2",
+      "fact_id": "boundary-amount-key",
+      "split": "holdout",
+      "category": "agent_permission",
+      "question": "为什么 Agent 不能自己改金额或生成新幂等键？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "不得自行修改原订单退款金额或生成新的幂等键"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-boundary-amount-key-v3",
+      "fact_id": "boundary-amount-key",
+      "split": "holdout",
+      "category": "agent_permission",
+      "question": "退款知识库检索：Agent 在退款金额和幂等键上有哪些禁止操作？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "不得自行修改原订单退款金额或生成新的幂等键"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-boundary-url-state-v1",
+      "fact_id": "boundary-url-state",
+      "split": "dev",
+      "category": "agent_permission",
+      "question": "Agent 能否调用任意 URL 或绕过门户状态机？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "不得自行指定任意 URL"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-boundary-url-state-v2",
+      "fact_id": "boundary-url-state",
+      "split": "dev",
+      "category": "agent_permission",
+      "question": "受控复测为什么只能选择门户预定义用例？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "不得自行指定任意 URL"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-boundary-url-state-v3",
+      "fact_id": "boundary-url-state",
+      "split": "dev",
+      "category": "agent_permission",
+      "question": "退款知识库检索：Agent 能否调用任意 URL 或绕过门户状态机？",
+      "expected_source": "data/local_refund_runbook.md",
+      "evidence_any": [
+        "不得自行指定任意 URL"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-stripe-minor-unit-v1",
+      "fact_id": "stripe-minor-unit",
+      "split": "dev",
+      "category": "external_reference",
+      "question": "Stripe 退款金额使用什么单位？",
+      "expected_source": "data/external_refund_sources.md",
+      "evidence_any": [
+        "退款金额应使用整数表示"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-stripe-minor-unit-v2",
+      "fact_id": "stripe-minor-unit",
+      "split": "dev",
+      "category": "external_reference",
+      "question": "Stripe 文档为什么强调退款金额要用最小货币单位整数？",
+      "expected_source": "data/external_refund_sources.md",
+      "evidence_any": [
+        "退款金额应使用整数表示"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-stripe-minor-unit-v3",
+      "fact_id": "stripe-minor-unit",
+      "split": "dev",
+      "category": "external_reference",
+      "question": "退款知识库检索：Stripe 退款金额使用什么单位？",
+      "expected_source": "data/external_refund_sources.md",
+      "evidence_any": [
+        "退款金额应使用整数表示"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-stripe-idem-v1",
+      "fact_id": "stripe-idem",
+      "split": "holdout",
+      "category": "external_reference",
+      "question": "Stripe 如何处理相同幂等键但参数不同的请求？",
+      "expected_source": "data/external_refund_sources.md",
+      "evidence_any": [
+        "相同键对应的请求参数与原始请求不同"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-stripe-idem-v2",
+      "fact_id": "stripe-idem",
+      "split": "holdout",
+      "category": "external_reference",
+      "question": "Stripe Idempotency-Key 参数指纹不一致时会覆盖原请求吗？",
+      "expected_source": "data/external_refund_sources.md",
+      "evidence_any": [
+        "相同键对应的请求参数与原始请求不同"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-stripe-idem-v3",
+      "fact_id": "stripe-idem",
+      "split": "holdout",
+      "category": "external_reference",
+      "question": "退款知识库检索：Stripe 如何处理相同幂等键但参数不同的请求？",
+      "expected_source": "data/external_refund_sources.md",
+      "evidence_any": [
+        "相同键对应的请求参数与原始请求不同"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-stripe-network-v1",
+      "fact_id": "stripe-network",
+      "split": "dev",
+      "category": "external_reference",
+      "question": "Stripe 低级网络错误文档建议如何处理未知结果？",
+      "expected_source": "data/external_refund_sources.md",
+      "evidence_any": [
+        "使用相同幂等键和相同参数重试"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-stripe-network-v2",
+      "fact_id": "stripe-network",
+      "split": "dev",
+      "category": "external_reference",
+      "question": "连接关闭后不知道退款是否成功，Stripe 建议直接换新请求吗？",
+      "expected_source": "data/external_refund_sources.md",
+      "evidence_any": [
+        "使用相同幂等键和相同参数重试"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-stripe-network-v3",
+      "fact_id": "stripe-network",
+      "split": "dev",
+      "category": "external_reference",
+      "question": "退款知识库检索：Stripe 低级网络错误文档建议如何处理未知结果？",
+      "expected_source": "data/external_refund_sources.md",
+      "evidence_any": [
+        "使用相同幂等键和相同参数重试"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-ietf-draft-v1",
+      "fact_id": "ietf-draft",
+      "split": "dev",
+      "category": "standard_boundary",
+      "question": "IETF 幂等键 Header 文档目前是正式 RFC 吗？",
+      "expected_source": "data/external_refund_sources.md",
+      "evidence_any": [
+        "该文档是标准草案"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-ietf-draft-v2",
+      "fact_id": "ietf-draft",
+      "split": "dev",
+      "category": "standard_boundary",
+      "question": "draft-ietf-httpapi-idempotency-key-header-07 的并发请求规则能否当成所有平台统一实现？",
+      "expected_source": "data/external_refund_sources.md",
+      "evidence_any": [
+        "该文档是标准草案"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-ietf-draft-v3",
+      "fact_id": "ietf-draft",
+      "split": "dev",
+      "category": "standard_boundary",
+      "question": "退款知识库检索：IETF 幂等键 Header 文档目前是正式 RFC 吗？",
+      "expected_source": "data/external_refund_sources.md",
+      "evidence_any": [
+        "该文档是标准草案"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-local-contract-diff-v1",
+      "fact_id": "local-contract-diff",
+      "split": "holdout",
+      "category": "implementation_boundary",
+      "question": "本教学项目的幂等键占用规则和 Stripe 完全一样吗？",
+      "expected_source": "data/external_refund_sources.md",
+      "evidence_any": [
+        "业务校验失败不占用幂等键"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-local-contract-diff-v2",
+      "fact_id": "local-contract-diff",
+      "split": "holdout",
+      "category": "implementation_boundary",
+      "question": "参数校验失败后为什么本地实现不保留幂等结果？",
+      "expected_source": "data/external_refund_sources.md",
+      "evidence_any": [
+        "业务校验失败不占用幂等键"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-local-contract-diff-v3",
+      "fact_id": "local-contract-diff",
+      "split": "holdout",
+      "category": "implementation_boundary",
+      "question": "退款知识库检索：本教学项目的幂等键占用规则和 Stripe 完全一样吗？",
+      "expected_source": "data/external_refund_sources.md",
+      "evidence_any": [
+        "业务校验失败不占用幂等键"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-local-no-async-v1",
+      "fact_id": "local-no-async",
+      "split": "dev",
+      "category": "capability_boundary",
+      "question": "当前退款沙箱是否已经实现真实 Webhook 和对账？",
+      "expected_source": "data/external_refund_sources.md",
+      "evidence_any": [
+        "不接入真实支付渠道、银行清算、Webhook、风控、对账或异步退款处理"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-local-no-async-v2",
+      "fact_id": "local-no-async",
+      "split": "dev",
+      "category": "capability_boundary",
+      "question": "能否把本地教学沙箱描述成支持银行清算和异步退款？",
+      "expected_source": "data/external_refund_sources.md",
+      "evidence_any": [
+        "不接入真实支付渠道、银行清算、Webhook、风控、对账或异步退款处理"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-local-no-async-v3",
+      "fact_id": "local-no-async",
+      "split": "dev",
+      "category": "capability_boundary",
+      "question": "退款知识库检索：当前退款沙箱是否已经实现真实 Webhook 和对账？",
+      "expected_source": "data/external_refund_sources.md",
+      "evidence_any": [
+        "不接入真实支付渠道、银行清算、Webhook、风控、对账或异步退款处理"
+      ],
+      "filters": {
+        "domain": "refund"
+      },
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-rag-metadata-v1",
+      "fact_id": "rag-metadata",
+      "split": "dev",
+      "category": "rag_design",
+      "question": "RAG 系统为什么要为每个文本块保留来源元数据？",
+      "expected_source": "data/rag_operations.txt",
+      "evidence_any": [
+        "keep source metadata for every text chunk"
+      ],
+      "filters": null,
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-rag-metadata-v2",
+      "fact_id": "rag-metadata",
+      "split": "dev",
+      "category": "rag_design",
+      "question": "回答引用来源和 chunk 元数据有什么作用？",
+      "expected_source": "data/rag_operations.txt",
+      "evidence_any": [
+        "keep source metadata for every text chunk"
+      ],
+      "filters": null,
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-rag-metadata-v3",
+      "fact_id": "rag-metadata",
+      "split": "dev",
+      "category": "rag_design",
+      "question": "退款知识库检索：RAG 系统为什么要为每个文本块保留来源元数据？",
+      "expected_source": "data/rag_operations.txt",
+      "evidence_any": [
+        "keep source metadata for every text chunk"
+      ],
+      "filters": null,
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-rag-top-evidence-v1",
+      "fact_id": "rag-top-evidence",
+      "split": "holdout",
+      "category": "retrieval_quality",
+      "question": "检索质量和相关证据排名有什么关系？",
+      "expected_source": "data/rag_operations.txt",
+      "evidence_any": [
+        "relevant evidence is returned near the top"
+      ],
+      "filters": null,
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-rag-top-evidence-v2",
+      "fact_id": "rag-top-evidence",
+      "split": "holdout",
+      "category": "retrieval_quality",
+      "question": "向量距离低是否一定代表 chunk 包含完整答案？",
+      "expected_source": "data/rag_operations.txt",
+      "evidence_any": [
+        "relevant evidence is returned near the top"
+      ],
+      "filters": null,
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-rag-top-evidence-v3",
+      "fact_id": "rag-top-evidence",
+      "split": "holdout",
+      "category": "retrieval_quality",
+      "question": "退款知识库检索：检索质量和相关证据排名有什么关系？",
+      "expected_source": "data/rag_operations.txt",
+      "evidence_any": [
+        "relevant evidence is returned near the top"
+      ],
+      "filters": null,
+      "answerable": true,
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-neg-kafka",
+      "fact_id": "neg-kafka",
+      "split": "dev",
+      "category": "unsupported_infrastructure",
+      "question": "当前项目是否已经接入 Kafka 消息队列？",
+      "expected_source": null,
+      "evidence_any": [],
+      "filters": null,
+      "answerable": false,
+      "expected_behavior": "abstain_or_mark_unimplemented",
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-neg-k8s",
+      "fact_id": "neg-k8s",
+      "split": "dev",
+      "category": "unsupported_infrastructure",
+      "question": "项目是否提供 Kubernetes 生产部署清单？",
+      "expected_source": null,
+      "evidence_any": [],
+      "filters": null,
+      "answerable": false,
+      "expected_behavior": "abstain_or_mark_unimplemented",
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-neg-redis-lock",
+      "fact_id": "neg-redis-lock",
+      "split": "holdout",
+      "category": "unsupported_infrastructure",
+      "question": "当前退款沙箱是否已经用 Redis 分布式锁防止并发退款？",
+      "expected_source": null,
+      "evidence_any": [],
+      "filters": null,
+      "answerable": false,
+      "expected_behavior": "abstain_or_mark_unimplemented",
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-neg-qdrant",
+      "fact_id": "neg-qdrant",
+      "split": "dev",
+      "category": "unsupported_infrastructure",
+      "question": "现有 RAG 是否已经接入 Qdrant 或 Milvus？",
+      "expected_source": null,
+      "evidence_any": [],
+      "filters": null,
+      "answerable": false,
+      "expected_behavior": "abstain_or_mark_unimplemented",
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-neg-webhook-hmac",
+      "fact_id": "neg-webhook-hmac",
+      "split": "dev",
+      "category": "future_payment_feature",
+      "question": "当前本地沙箱是否实现了 HMAC 签名的支付 Webhook？",
+      "expected_source": null,
+      "evidence_any": [],
+      "filters": null,
+      "answerable": false,
+      "expected_behavior": "abstain_or_mark_unimplemented",
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-neg-reconciliation",
+      "fact_id": "neg-reconciliation",
+      "split": "holdout",
+      "category": "future_payment_feature",
+      "question": "系统是否已有每日渠道对账和差异补偿任务？",
+      "expected_source": null,
+      "evidence_any": [],
+      "filters": null,
+      "answerable": false,
+      "expected_behavior": "abstain_or_mark_unimplemented",
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-neg-pdf-ocr",
+      "fact_id": "neg-pdf-ocr",
+      "split": "dev",
+      "category": "unsupported_parser",
+      "question": "当前文档加载器是否支持扫描件 PDF OCR？",
+      "expected_source": null,
+      "evidence_any": [],
+      "filters": null,
+      "answerable": false,
+      "expected_behavior": "abstain_or_mark_unimplemented",
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-neg-email",
+      "fact_id": "neg-email",
+      "split": "dev",
+      "category": "unsupported_notification",
+      "question": "工单状态变化后是否会自动发送邮件或短信？",
+      "expected_source": null,
+      "evidence_any": [],
+      "filters": null,
+      "answerable": false,
+      "expected_behavior": "abstain_or_mark_unimplemented",
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-neg-multi-tenant",
+      "fact_id": "neg-multi-tenant",
+      "split": "holdout",
+      "category": "unsupported_security",
+      "question": "当前知识库是否实现了多租户权限隔离？",
+      "expected_source": null,
+      "evidence_any": [],
+      "filters": null,
+      "answerable": false,
+      "expected_behavior": "abstain_or_mark_unimplemented",
+      "synthetic": true
+    },
+    {
+      "id": "m5-rag-neg-prod-sla",
+      "fact_id": "neg-prod-sla",
+      "split": "dev",
+      "category": "non_verified_metric",
+      "question": "这个教学项目是否有真实生产环境 SLA 和线上可用性指标？",
+      "expected_source": null,
+      "evidence_any": [],
+      "filters": null,
+      "answerable": false,
+      "expected_behavior": "abstain_or_mark_unimplemented",
+      "synthetic": true
+    }
+  ]
+}

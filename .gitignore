@@ -20,3 +20,10 @@ data/vector_store/
 /docs/learning_plan.md
 .env.*
 !.env.example
+
+/data/*.db
+/data/*.db-*
+/data/*.jsonl
+/data/*.log
+/.venv-rag/
+/.pytest_cache/

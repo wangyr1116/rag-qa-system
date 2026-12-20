@@ -8,11 +8,17 @@ def fuse_rankings(rankings: dict, top_k: int = 3) -> list[dict]:
                     "source": item["source"],
                     "chunk_id": item["chunk_id"],
                     "chunk": item["chunk"],
+                    "metadata": item.get("metadata", {}),
+                    "version": item.get("version"),
+                    "domain": item.get("domain"),
+                    "source_type": item.get("source_type"),
                     "rrf_score": 0.0,
                     "ranks": {},
                 }
             merged[key]["rrf_score"] += 1.0 / (60 + rank)
             merged[key]["ranks"][channel] = rank
+            if not merged[key].get("metadata") and item.get("metadata"):
+                merged[key]["metadata"] = item["metadata"]
 
     ordered = sorted(
         merged.values(),

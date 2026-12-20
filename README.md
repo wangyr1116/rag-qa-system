@@ -4,6 +4,13 @@
 
 **Python 3.14+ · FastAPI · Sentence Transformers · FAISS · BM25 · RRF**
 
+## M5 动态知识库
+
+使用 `RAG_CORPUS=refund` 启动，或为普通文档语料启用 `RAG_KNOWLEDGE_PERSIST=1`。`RAG_KNOWLEDGE_DB` 指定 SQLite 文件。`GET/POST /knowledge/documents`、`DELETE /knowledge/documents/{doc_id}`、`POST /knowledge/reindex` 支持文档管理。SQLite 保存文本与元数据，FAISS/BM25 在单进程内重建，支持来源及业务域过滤。默认版本索引仍支持原有 Pydantic 演示。当前为单进程小规模实现，未接入独立向量数据库。
+
+100 条合成检索题（67 开发、33 留出，其中 90 可回答）在原评测中 BM25 Hit@10 90%、MRR@10 0.689，RRF 90%、0.615，向量 77.8%。按 split 的指标与逐题结果见 [M5 报告](docs/M5_KNOWLEDGE_PERSISTENCE_REPORT.md)。这些指标衡量证据检索。运行 `python scripts/verify_m5_knowledge_api.py` 验证增删改；`python scripts/eval_m5_retrieval.py --split holdout` 复现实验（指定独立输出文件可保留原始结果）。
+
+
 ## 项目概况
 
 - **演示入口**：[同题切换 Pydantic 版本](#演示按版本检索)，查看同一个问题在两版官方文档中的不同证据。

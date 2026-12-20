@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 from app.prompts import build_qa_prompt
 from app.llm_client import LLMClient
 from app.citations import find_valid_citations
@@ -14,25 +15,43 @@ class RAGPipeline:
         self.default_version = default_version
         self.reranker = reranker
 
-    def retrieve(self, question: str, top_k: int = 3, *, version: str | None = None) -> list:
+    def retrieve(
+        self,
+        question: str,
+        top_k: int = 3,
+        *,
+        version: str | None = None,
+        filters: dict | None = None,
+    ) -> list:
         selected_version = self.default_version if version is None else version
         store = self.vector_store
         if selected_version is not None:
             store = self.version_stores.get(selected_version)
             if store is None:
                 return []
-        rankings = {
-            "vector": store.search(question, top_k=10),
-            "lexical": store.search_lexical(question, top_k=10),
-        }
+        options = {"filters": filters} if filters else {}
+        with getattr(store, "lock", nullcontext()):
+            rankings = {
+                "vector": store.search(question, top_k=10, **options),
+                "lexical": store.search_lexical(question, top_k=10, **options),
+            }
         if self.reranker is None:
             return fuse_rankings(rankings, top_k=top_k)
         candidates = fuse_rankings(rankings, top_k=max(10, top_k))
         if not candidates:
             return []
         return rerank_candidates(self.reranker, question, candidates, top_k)
-    def prepare(self, question: str, top_k: int = 3, *, version: str | None = None) -> dict:
-        results = self.retrieve(question, top_k=top_k, version=version)
+    def prepare(
+        self,
+        question: str,
+        top_k: int = 3,
+        *,
+        version: str | None = None,
+        filters: dict | None = None,
+    ) -> dict:
+        results = self.retrieve(
+            question, top_k=top_k, version=version, filters=filters
+        )
         contexts = [
             (
                 f"[source: {item['source']}, "
@@ -44,9 +63,18 @@ class RAGPipeline:
         prompt = build_qa_prompt(question, contexts)
         return {"question": question, "sources": results, "prompt": prompt}
 
-    def ask(self, question: str, top_k: int = 3, *, version: str | None = None) -> dict:
+    def ask(
+        self,
+        question: str,
+        top_k: int = 3,
+        *,
+        version: str | None = None,
+        filters: dict | None = None,
+    ) -> dict:
         started = perf_counter()
-        prepared = self.prepare(question, top_k=top_k, version=version)
+        prepared = self.prepare(
+            question, top_k=top_k, version=version, filters=filters
+        )
         prepared_at = perf_counter()
         if self.llm_client is None:
             self.llm_client = LLMClient()
