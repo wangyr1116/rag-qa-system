@@ -5,6 +5,7 @@ from app.document_loader import load_text_files
 from app.chunker import chunk_document
 from app.vector_store import VectorStore
 from app.rag_pipeline import RAGPipeline
+from app.retrieval_cache import RetrievalCache
 from app.reranker import MODEL_NAME, build_reranker
 from app.knowledge import KnowledgeRepository, KnowledgeService
 from app.trace_context import instrument_fastapi
@@ -160,7 +161,7 @@ async def lifespan(app: FastAPI):
     }
     reranker = build_reranker() if os.getenv("RAG_RERANK") == "1" else None
     app.state.pipeline = RAGPipeline(
-        store, version_stores=version_stores, default_version=default_version, reranker=reranker,
+        store, version_stores=version_stores, default_version=default_version, reranker=reranker, cache=RetrievalCache.from_env(),
     )
     app.state.model = store.model
     app.state.index = store.index

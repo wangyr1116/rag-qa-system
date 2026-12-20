@@ -4,6 +4,7 @@ import hashlib
 import json
 import sqlite3
 from threading import RLock
+from uuid import uuid4
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
@@ -326,6 +327,7 @@ class KnowledgeService:
                 return self._rebuild_index()
             except Exception:
                 # A failed rebuild must never serve previous evidence as current.
+                self.store.generation = uuid4().hex
                 self.store.index = None
                 self.store.lexical_index = None
                 raise
@@ -334,6 +336,7 @@ class KnowledgeService:
         records = self.repo.active_chunks()
         if not records:
             # 保留空 store 状态；首次写入前检索会得到明确的“索引未构建”。
+            self.store.generation = uuid4().hex
             self.store.index = None
             self.store.lexical_index = None
             self.store.text_chunks = []

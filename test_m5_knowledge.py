@@ -176,3 +176,38 @@ def test_metadata_only_update_and_empty_search(tmp_path):
     assert repo.list_documents(include_deleted=True)
     assert not store.search("refund")
     assert not store.search_lexical("refund")
+
+
+def test_redis_cache_generation_and_failure(tmp_path):
+    from app.retrieval_cache import RetrievalCache
+    from app.rag_pipeline import RAGPipeline
+
+    class FakeRedis:
+        def __init__(self):
+            self.values = {}
+            self.failed = False
+        def get(self, key):
+            if self.failed:
+                raise ConnectionError("offline")
+            return self.values.get(key)
+        def set(self, key, value, ex):
+            if self.failed:
+                raise ConnectionError("offline")
+            assert ex == 120
+            self.values[key] = value
+
+    _, store, service = build_service(tmp_path)
+    client = FakeRedis()
+    pipeline = RAGPipeline(store, cache=RetrievalCache(client))
+    service.ingest_content(source="policy.md", content="refund old rule")
+    first = pipeline.retrieve("refund")
+    assert first and pipeline.retrieve("refund") == first
+    assert len(client.values) == 1
+    service.ingest_content(source="policy.md", content="refund new rule")
+    updated = pipeline.retrieve("refund")
+    assert "new rule" in updated[0]["chunk"]
+    assert len(client.values) == 2
+    client.failed = True
+    assert pipeline.retrieve("refund") == updated
+    assert service.delete_document(service.repo.list_documents()[0]["doc_id"])
+    assert pipeline.retrieve("refund") == []

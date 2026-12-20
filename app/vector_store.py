@@ -1,5 +1,6 @@
 import re
 from threading import RLock
+from uuid import uuid4
 
 import numpy as np
 import faiss
@@ -26,6 +27,7 @@ def tokenize_text(text: str) -> list[str]:
 class VectorStore:
     def __init__(self, model_name: str = "sentence-transformers/all-MiniLM-L6-v2", *, model=None):
         self.lock = RLock()
+        self.generation = uuid4().hex
         self.model = model if model is not None else SentenceTransformer(model_name)
         self.index = None
         self.text_chunks: list[str] = []
@@ -87,6 +89,7 @@ class VectorStore:
 
         tokenized = [tokenize_text(chunk) for chunk in chunks]
         self.lexical_index = BM25Okapi(tokenized)
+        self.generation = uuid4().hex
 
     @staticmethod
     def _metadata_matches(metadata: dict, filters: dict | None) -> bool:

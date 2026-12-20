@@ -6,7 +6,7 @@ from time import perf_counter
 from app.fusion import fuse_rankings
 from app.reranker import rerank_candidates
 class RAGPipeline:
-    def __init__(self, vector_store, llm_client=None, *, version_stores=None, default_version=None, reranker=None):
+    def __init__(self, vector_store, llm_client=None, *, version_stores=None, default_version=None, reranker=None, cache=None):
         self.vector_store = vector_store
         self.llm_client = llm_client
         self.version_stores = version_stores or {}
@@ -14,6 +14,7 @@ class RAGPipeline:
             raise ValueError(f"Unknown default version: {default_version}")
         self.default_version = default_version
         self.reranker = reranker
+        self.cache = cache
 
     def retrieve(
         self,
@@ -31,16 +32,26 @@ class RAGPipeline:
                 return []
         options = {"filters": filters} if filters else {}
         with getattr(store, "lock", nullcontext()):
+            key = None
+            if self.cache is not None:
+                key = self.cache.key(store.generation, question, top_k, selected_version,
+                                     filters, self.reranker is not None)
+                cached = self.cache.get(key)
+                if cached is not None:
+                    return cached
             rankings = {
                 "vector": store.search(question, top_k=10, **options),
                 "lexical": store.search_lexical(question, top_k=10, **options),
             }
-        if self.reranker is None:
-            return fuse_rankings(rankings, top_k=top_k)
-        candidates = fuse_rankings(rankings, top_k=max(10, top_k))
-        if not candidates:
-            return []
-        return rerank_candidates(self.reranker, question, candidates, top_k)
+            if self.reranker is None:
+                results = fuse_rankings(rankings, top_k=top_k)
+            else:
+                candidates = fuse_rankings(rankings, top_k=max(10, top_k))
+                results = rerank_candidates(self.reranker, question, candidates, top_k) if candidates else []
+            if key is not None:
+                self.cache.set(key, results)
+            return results
+
     def prepare(
         self,
         question: str,
