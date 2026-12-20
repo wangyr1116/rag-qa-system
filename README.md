@@ -6,12 +6,12 @@
 
 ## M5 最终定位：可增量维护、可评测、可降级的检索服务
 
-RAG 服务为 Support Agent 提供退款 Runbook 和动态知识检索，重点解决文档更新、索引持久化、检索评测和缓存降级，而不是接入复杂 PDF 解析或独立向量数据库。
+RAG 服务为 Support Agent 提供退款 Runbook 和动态知识检索，重点解决文档更新、持久化元数据、索引恢复、检索评测和缓存降级。
 
 - **动态知识库**：SQLite 保存文档、稳定 `chunk_id`、内容哈希和版本元数据；文档更新时在事务内替换 chunks，支持删除重建、来源/业务域过滤和重启恢复。当前文本导入以 `.md/.txt` 等 UTF-8 语料为主。
 - **混合检索与评测**：保留 BM25、向量召回、RRF 和可选 Cross-Encoder；100 条样本划分为开发/留出集，并同时记录全量指标，避免只按小样本留出结果宣称某一种融合方案必然最优。
 - **Redis 缓存与降级**：缓存键包含知识库版本、过滤条件和 `top_k`，索引更新后通过新版本隔离与旧键 TTL 淘汰；Redis 短超时或连接异常时回退本地检索。
-- **容器持久化**：在 API Portal 的 Docker Compose 中使用 `rag_data` 保存 SQLite 知识库、`model_data` 保存模型缓存；容器删除重建后文档和索引仍可检索。Docker 业务冒烟与恢复检查分别为 14/14、7/7，详见 [Docker 验收报告](https://github.com/wangyr1116/api-portal/blob/main/docs/M5_DOCKER_DEPLOYMENT_REPORT.md)。
+- **容器持久化**：在 API Portal 的 Docker Compose 中使用 `rag_data` 保存 SQLite 知识库、`model_data` 保存模型缓存；容器删除重建后，从 SQLite 文档与切块重建内存 FAISS/BM25 索引。Docker 业务冒烟与恢复检查分别为 14/14、7/7，详见 [Docker 验收报告](https://github.com/wangyr1116/api-portal/blob/main/docs/M5_DOCKER_DEPLOYMENT_REPORT.md)。
 
 动态知识写入和检索可通过 `/knowledge/documents`、`/search` 验证；知识库 API 验收脚本为 `scripts/verify_m5_knowledge_api.py`，检索评测脚本为 `scripts/eval_m5_retrieval.py`。
 
