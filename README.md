@@ -22,6 +22,22 @@ RAG 服务为 Support Agent 提供退款 Runbook 和动态知识检索，重点�
 100 条合成检索题（67 开发、33 留出，其中 90 可回答）在原评测中 BM25 Hit@10 90%、MRR@10 0.689，RRF 90%、0.615，向量 77.8%。按 split 的指标与逐题结果见 [M5 报告](docs/M5_KNOWLEDGE_PERSISTENCE_REPORT.md)。这些指标衡量证据检索。运行 `python scripts/verify_m5_knowledge_api.py` 验证增删改；`python scripts/eval_m5_retrieval.py --split holdout` 复现实验（指定独立输出文件可保留原始结果）。
 
 
+## 快速体验
+
+推荐使用 [统一 Docker Compose 启动指南](https://github.com/wangyr1116/api-portal#快速部署推荐)，打开 [RAG API 文档](http://127.0.0.1:18000/docs)。检索与文档管理无需模型 API Key；生成式问答需要有效密钥。
+
+**最新实验**：30 道可回答留出题上，RRF Top-3 命中 27/30、BM25 24/30；全部 90 道可回答题上 BM25 的 MRR 更高。见 [完整评测报告](docs/M5_KNOWLEDGE_PERSISTENCE_REPORT.md)。
+
+| 模块 | 实现 |
+|---|---|
+| `app/knowledge.py` | SQLite 文档与切块生命周期、索引恢复 |
+| `app/vector_store.py`、`app/fusion.py` | FAISS、BM25、RRF |
+| `app/rag_pipeline.py`、`app/retrieval_cache.py` | 检索、可选重排、缓存版本和降级 |
+| `scripts/eval_m5_retrieval.py` | 检索评测与分组统计 |
+
+<details>
+<summary>历史实验、截图、独立启动以及完整接口说明</summary>
+
 ## 项目概况
 
 - **演示入口**：[同题切换 Pydantic 版本](#演示按版本检索)，查看同一个问题在两版官方文档中的不同证据。
@@ -242,3 +258,5 @@ uv run python test_prepare.py
 设置 `RAG_REDIS_URL=redis://127.0.0.1:6379/0` 启用检索结果缓存，`RAG_CACHE_TTL` 默认 120 秒。缓存键包含索引版本、问题、版本、过滤条件、Top-K 及重排开关。文档更新、删除或重建后切换索引版本，旧缓存自然过期；Redis 连接异常时回退本地检索。SQLite 仍为资料事实源。Compose 由相邻 `api-portal/compose.m5.yml` 提供。
 
 本机验证使用 Memurai Developer（Redis 7.2.5 兼容协议），通过真实 HTTP 检索缓存命中、删除失效和连接异常降级测试，复现脚本为 `python scripts/verify_redis_cache.py`。一次本地示例为冷查询 26.45ms、热查询 3.10ms，仅作为单次示例，未进行压力测试。
+
+</details>
