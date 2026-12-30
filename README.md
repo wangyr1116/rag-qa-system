@@ -1,32 +1,36 @@
-# RAG QA System
+# RAG QA System · 技术文档检索与问答
 
-面向技术支持的独立知识检索服务，支持 Pydantic 版本迁移、FastAPI 文档及退款排障手册。以 FAISS + BM25 双路召回、RRF 融合和可选 Cross-Encoder 重排提供可追溯证据，可独立问答，也为 [Support Agent](https://github.com/wangyr1116/support-agent) 的固定 Workflow 与动态 MCP Agent 提供统一检索接口。
+这项服务为技术支持人员查找排障依据。用户可以直接提问，也可以由 [Support Agent](https://github.com/wangyr1116/support-agent/tree/delivery/refund-split) 在调查工单时调用检索接口。服务返回匹配的原文片段、来源与版本，方便核对答案。
 
-**Python 3.14+ · FastAPI · SQLite · Redis 缓存 · Sentence Transformers · FAISS · BM25 · RRF · Cross-Encoder**
+[检索评测报告](docs/M5_KNOWLEDGE_PERSISTENCE_REPORT.md) · [退款业务联调](https://github.com/wangyr1116/api-portal/tree/delivery/refund-split#快速部署推荐)
 
-## M5 最终定位：可增量维护、可评测、可降级的检索服务
+## 检索流程
 
-RAG 服务为 Support Agent 提供退款 Runbook 和动态知识检索，重点解决文档更新、持久化元数据、索引恢复、检索评测和缓存降级。
+1. **维护文档。** SQLite 保存原文、切块和版本。文档更新时替换对应片段，服务重启后从已保存的内容恢复索引。
+2. **查找证据。** BM25 匹配错误码等关键词，FAISS 查找语义相近的段落。系统可用 RRF 合并两组排名，并按需启用 Cross-Encoder 重排。
+3. **返回结果。** 检索接口返回相关片段和出处，问答接口在此基础上生成回答。Redis 按索引版本和查询条件缓存结果，连接超时时回退到本地检索。
 
-- **动态知识库**：SQLite 保存文档、稳定 `chunk_id`、内容哈希和版本元数据；文档更新时在事务内替换 chunks，支持删除重建、来源/业务域过滤和重启恢复。当前文本导入以 `.md/.txt` 等 UTF-8 语料为主。
-- **混合检索与评测**：保留 BM25、向量召回、RRF 和可选 Cross-Encoder；100 条样本划分为开发/留出集，并同时记录全量指标，避免只按小样本留出结果宣称某一种融合方案必然最优。
-- **Redis 缓存与降级**：缓存键包含知识库版本、过滤条件和 `top_k`，索引更新后通过新版本隔离与旧键 TTL 淘汰；Redis 短超时或连接异常时回退本地检索。
-- **容器持久化**：在 API Portal 的 Docker Compose 中使用 `rag_data` 保存 SQLite 知识库、`model_data` 保存模型缓存；容器删除重建后，从 SQLite 文档与切块重建内存 FAISS/BM25 索引。Docker 业务冒烟与恢复检查分别为 14/14、7/7，详见 [Docker 验收报告](https://github.com/wangyr1116/api-portal/blob/main/docs/M5_DOCKER_DEPLOYMENT_REPORT.md)。
+## 如何理解检索指标
 
-动态知识写入和检索可通过 `/knowledge/documents`、`/search` 验证；知识库 API 验收脚本为 `scripts/verify_m5_knowledge_api.py`，检索评测脚本为 `scripts/eval_m5_retrieval.py`。
+100 道合成题分为 67 道开发题和 33 道留出题。下表统计可回答题上的证据检索表现。
 
-## M5 动态知识库
+| 评测范围 | 指标 | BM25 | RRF 融合 |
+|---|---|---:|---:|
+| 30 道可回答留出题 | 前三条结果命中指定证据 | 24/30 | 27/30 |
+| 全部 90 道可回答题 | 前十条结果命中率 | 90% | 90% |
+| 全部 90 道可回答题 | 首条相关结果的平均倒数排名 MRR@10 | 0.689 | 0.615 |
 
-使用 `RAG_CORPUS=refund` 启动，或为普通文档语料启用 `RAG_KNOWLEDGE_PERSIST=1`。`RAG_KNOWLEDGE_DB` 指定 SQLite 文件。`GET/POST /knowledge/documents`、`DELETE /knowledge/documents/{doc_id}`、`POST /knowledge/reindex` 支持文档管理。SQLite 保存文本与元数据，FAISS/BM25 在单进程内重建，支持来源及业务域过滤。默认版本索引仍支持原有 Pydantic 演示。当前为单进程小规模实现，未接入独立向量数据库。
-
-100 条合成检索题（67 开发、33 留出，其中 90 可回答）在原评测中 BM25 Hit@10 90%、MRR@10 0.689，RRF 90%、0.615，向量 77.8%。按 split 的指标与逐题结果见 [M5 报告](docs/M5_KNOWLEDGE_PERSISTENCE_REPORT.md)。这些指标衡量证据检索。运行 `python scripts/verify_m5_knowledge_api.py` 验证增删改；`python scripts/eval_m5_retrieval.py --split holdout` 复现实验（指定独立输出文件可保留原始结果）。
-
+融合检索在留出题中找到了更多排在前三位的证据。看全部可回答题时，BM25 的首条相关结果排名表现更好。回答是否正确还需要单独评估。
 
 ## 快速体验
 
-推荐使用 [统一 Docker Compose 启动指南](https://github.com/wangyr1116/api-portal#快速部署推荐)，打开 [RAG API 文档](http://127.0.0.1:18000/docs)。检索与文档管理无需模型 API Key；生成式问答需要有效密钥。
+按[分库版 Docker Compose 指南](https://github.com/wangyr1116/api-portal/tree/delivery/refund-split#快速部署推荐)启动服务，打开 [API 文档](http://127.0.0.1:18000/docs)。先用 `POST /knowledge/documents` 导入文档，再用 `POST /search` 检查命中的原文。文档管理和检索无需生成模型密钥。
 
-**最新实验**：30 道可回答留出题上，RRF Top-3 命中 27/30、BM25 24/30；全部 90 道可回答题上 BM25 的 MRR 更高。见 [完整评测报告](docs/M5_KNOWLEDGE_PERSISTENCE_REPORT.md)。
+### 独立运行配置
+
+使用 `RAG_CORPUS=refund` 启动，或为普通文档语料启用 `RAG_KNOWLEDGE_PERSIST=1`。`RAG_KNOWLEDGE_DB` 指定 SQLite 文件。`GET/POST /knowledge/documents`、`DELETE /knowledge/documents/{doc_id}`、`POST /knowledge/reindex` 支持文档管理。SQLite 保存文本与元数据，FAISS/BM25 在单进程内重建，支持来源及业务域过滤。默认版本索引仍支持原有 Pydantic 演示。当前为单进程小规模实现，未接入独立向量数据库。
+
+使用 `python scripts/verify_m5_knowledge_api.py` 验证文档增删改，使用 `python scripts/eval_m5_retrieval.py --split holdout` 复现留出集检索评测。
 
 | 模块 | 实现 |
 |---|---|
