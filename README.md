@@ -1,5 +1,7 @@
 # RAG QA System · 技术文档检索与问答
 
+**版本与入口**　当前 main 提供知识库服务。[工单调查工作台](https://github.com/wangyr1116/support-agent/tree/delivery/refund-split#体验工作台)（18746）使用临时沙箱，演示追问、人工查单和隔离复测。[Docker Compose 联调](https://github.com/wangyr1116/api-portal/tree/delivery/refund-split#快速部署推荐)（18020）用于基础诊断、门户与知识库联调、数据恢复。两者均需 Support 和 Portal 的 `delivery/refund-split` 分支，Compose 另配 RAG 的 `main`。
+
 这项服务为技术支持人员查找排障依据。用户可以直接提问，也可以由 [Support Agent](https://github.com/wangyr1116/support-agent/tree/delivery/refund-split) 在调查工单时调用检索接口。服务返回匹配的原文片段、来源与版本，方便核对答案。
 
 [检索评测报告](docs/M5_KNOWLEDGE_PERSISTENCE_REPORT.md) · [退款业务联调](https://github.com/wangyr1116/api-portal/tree/delivery/refund-split#快速部署推荐)
