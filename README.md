@@ -1,6 +1,6 @@
 # RAG QA System · 技术文档检索与问答
 
-**版本与入口**　当前 main 提供知识库服务。[工单调查工作台](https://github.com/wangyr1116/support-agent/tree/delivery/refund-split#体验工作台)（18746）使用临时沙箱，演示追问、人工查单和隔离复测。[Docker Compose 联调](https://github.com/wangyr1116/api-portal/tree/delivery/refund-split#快速部署推荐)（18020）用于基础诊断、门户与知识库联调、数据恢复。两者均需 Support 和 Portal 的 `delivery/refund-split` 分支，Compose 另配 RAG 的 `main`。
+**版本与入口**　当前 main 提供知识库服务。[工单调查工作台](https://github.com/wangyr1116/support-agent/tree/delivery/refund-split#体验工作台)（18746）使用临时沙箱，演示付款故障、商家报障、人工查单和隔离复测。[Docker Compose 联调](https://github.com/wangyr1116/api-portal/tree/delivery/refund-split#快速部署推荐)（18020）用于基础诊断、门户与知识库联调、数据恢复。两者均需 Support 和 Portal 的 `delivery/refund-split` 分支，Compose 另配 RAG 的 `main`。
 
 这项服务为技术支持人员查找排障依据。用户可以直接提问，也可以由 [Support Agent](https://github.com/wangyr1116/support-agent/tree/delivery/refund-split) 在调查工单时调用检索接口。服务返回匹配的原文片段、来源与版本，方便核对答案。
 
@@ -18,7 +18,7 @@
 
 | 评测范围 | 指标 | BM25 | RRF 融合 |
 |---|---|---:|---:|
-| 30 道可回答留出题 | 前三条结果命中指定证据 | 24/30 | 27/30 |
+| 10 个留出事实组、30 种可回答问法 | 前三条结果命中指定证据 | 24/30 | 27/30 |
 | 全部 90 道可回答题 | 前十条结果命中率 | 90% | 90% |
 | 全部 90 道可回答题 | 首条相关结果的平均倒数排名 MRR@10 | 0.689 | 0.615 |
 
